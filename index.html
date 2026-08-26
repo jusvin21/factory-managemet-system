@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harsha Enterprises — Factory OS</title>
+<meta name="description" content="Offline-first production and job work ledger for Harsha Enterprises.">
+<meta name="theme-color" content="#10181F">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Factory OS">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --paper:#E6E9E3; --panel:#FDFDFB; --panel-2:#F3F5F1;
+  --ink:#10181F; --ink-2:#4C5760; --ink-3:#7C868E;
+  --rule:#CCD2CB; --rule-2:#E1E5DF;
+  --copper:#A8541F; --copper-soft:#F3E4D9;
+  --ok:#2E7D32; --warn:#A8641A; --bad:#B32020; --bad-soft:#FBE9E7;
+  --w-cut:#C0392B; --w-pre:#A97400; --w-snd:#6D4AA8; --w-rcv:#14707F;
+  --w-tst:#2E7D32; --w-pck:#1B4E9B; --w-out:#59606A;
+  --font-display:'Bahnschrift','DIN Alternate','Franklin Gothic Medium','Arial Narrow',system-ui,sans-serif;
+  --font-body:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --font-data:'Consolas','SF Mono','DejaVu Sans Mono','Courier New',monospace;
+  --fs:15px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.45}
+button,input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+/* ---------- shell ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--ink);color:#EDEFEA;border-bottom:3px solid var(--copper)}
+.brand{font-family:var(--font-display);font-size:1.15rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.brand b{color:var(--copper);font-weight:600}
+.top .spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;font-family:var(--font-data);font-size:.76rem;padding:5px 10px;border:1px solid #3A444C;border-radius:2px;background:#1A232B;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.dot.live{background:#57C77A}.dot.mem{background:#E0A23A}.dot.err{background:#E05A4E}
+.tbtn{background:transparent;border:1px solid #3A444C;color:#EDEFEA;padding:5px 10px;border-radius:2px;cursor:pointer;font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;font-size:.8rem}
+.tbtn:hover{background:#26303A}
+.tbtn.srch{display:flex;align-items:center;gap:7px;min-width:180px;color:#AEB7BF}
+.tbtn.srch kbd{margin-left:auto;font-family:var(--font-data);font-size:.68rem;border:1px solid #3A444C;border-radius:2px;padding:0 5px;color:#7F8A93}
+#sq{width:100%;padding:13px 14px;font-size:1.1rem;border:1px solid var(--ink-2);border-radius:2px;background:#fff}
+.sres{max-height:56vh;overflow:auto;margin-top:12px}
+.sres .grp{font-family:var(--font-display);letter-spacing:.1em;text-transform:uppercase;font-size:.7rem;color:var(--ink-3);padding:13px 4px 5px;border-bottom:1px solid var(--rule-2)}
+.sres .hit{display:flex;align-items:center;gap:12px;padding:10px;cursor:pointer;border-bottom:1px solid var(--rule-2)}
+.sres .hit:hover,.sres .hit.hi{background:var(--copper-soft)}
+.sres .hit .nm{font-family:var(--font-data);font-weight:600;flex:none;min-width:120px}
+.sres .hit .ds{color:var(--ink-2);font-size:.86rem;flex:1}
+.sres .hit .go{font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;font-size:.68rem;color:var(--ink-3);white-space:nowrap}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));border:1px solid var(--rule);border-radius:3px;overflow:hidden;margin:0 0 16px}
+.kv div{padding:9px 12px;border-right:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+.kv div b{display:block;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.68rem;color:var(--ink-3);font-weight:400}
+.kv div span{font-family:var(--font-data);font-variant-numeric:tabular-nums;font-size:1.05rem}
+.kv div span.bad{color:var(--bad)}
+@media(max-width:820px){.tbtn.srch{min-width:0}.tbtn.srch kbd{display:none}}
+
+.wrap{display:flex;min-height:calc(100vh - 52px)}
+nav{width:186px;flex:none;background:var(--panel-2);border-right:1px solid var(--rule);padding:12px 0}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;text-decoration:none;color:var(--ink-2);font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;font-size:.86rem;cursor:pointer;border-left:3px solid transparent}
+nav a:hover{background:#E9ECE7;color:var(--ink)}
+nav a.on{background:var(--panel);color:var(--ink);border-left-color:var(--copper)}
+nav a .cnt{font-family:var(--font-data);font-size:.72rem;color:var(--ink-3);background:#E4E8E2;border-radius:9px;padding:1px 7px}
+nav a.on .cnt{background:var(--copper-soft);color:var(--copper)}
+nav .head{font-family:var(--font-display);letter-spacing:.12em;text-transform:uppercase;font-size:.66rem;color:var(--ink-3);padding:14px 16px 5px;border-top:1px solid var(--rule-2);margin-top:6px}
+nav .head.first{border-top:0;margin-top:0}
+.stripe{border-left:4px solid var(--copper);padding-left:12px;margin:0 0 16px}
+main{flex:1;padding:20px 24px 60px;max-width:1500px}
+
+h1{font-family:var(--font-display);font-size:1.5rem;letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px}
+.sub{color:var(--ink-2);font-size:.9rem;margin:0 0 18px}
+h2{font-family:var(--font-display);font-size:1rem;letter-spacing:.09em;text-transform:uppercase;margin:0 0 10px;color:var(--ink-2)}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+
+/* ---------- stat ---------- */
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:12px 14px}
+.stat .k{font-family:var(--font-display);letter-spacing:.09em;text-transform:uppercase;font-size:.74rem;color:var(--ink-3)}
+.stat .v{font-family:var(--font-data);font-size:1.6rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .v.bad{color:var(--bad)}.stat .v.ok{color:var(--ok)}
+
+/* ---------- stage picker ---------- */
+.stages{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.stages button{flex:1 1 130px;background:var(--panel);border:0;border-right:1px solid var(--rule-2);padding:12px 8px 10px;cursor:pointer;text-align:left;position:relative}
+.stages button:last-child{border-right:0}
+.stages button .bar{position:absolute;left:0;right:0;top:0;height:4px;background:var(--sc);opacity:.28}
+.stages button .n{font-family:var(--font-data);font-size:.7rem;color:var(--ink-3)}
+.stages button .l{font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;display:block}
+.stages button:hover{background:var(--panel-2)}
+.stages button[aria-pressed="true"]{background:var(--ink);color:#F2F4EF}
+.stages button[aria-pressed="true"] .bar{opacity:1;height:5px}
+.stages button[aria-pressed="true"] .n{color:#98A3AC}
+
+/* ---------- form ---------- */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label.f{display:block}
+label.f .lbl{font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.76rem;color:var(--ink-2);margin-bottom:5px;display:block}
+textarea{width:100%;resize:vertical}
+input[type=text],input[type=password],input[type=number],input[type=datetime-local],select,textarea{
+  width:100%;padding:9px 10px;background:#fff;border:1px solid var(--rule);border-radius:2px}
+input[type=number],.num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.hint{font-size:.78rem;color:var(--ink-3);margin-top:4px}
+.combo{position:relative}
+.combo .list{position:absolute;z-index:40;left:0;right:0;top:100%;background:#fff;border:1px solid var(--ink-2);border-top:0;max-height:230px;overflow:auto;display:none;box-shadow:0 6px 14px rgba(16,24,31,.12)}
+.combo.open .list{display:block}
+.combo .list div{padding:8px 10px;cursor:pointer;font-family:var(--font-data);font-size:.88rem;display:flex;justify-content:space-between;gap:10px}
+.combo .list div:hover,.combo .list div.hi{background:var(--copper-soft)}
+.combo .list div .meta{color:var(--ink-3);font-size:.78rem}
+.combo .list div.new{font-family:var(--font-body);color:var(--copper);font-weight:600}
+
+.btn{background:var(--ink);color:#F2F4EF;border:1px solid var(--ink);padding:11px 20px;border-radius:2px;cursor:pointer;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.btn:hover{background:#20303C}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--panel-2)}
+.btn.danger{background:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:.82rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.msg{border-left:4px solid;padding:10px 12px;margin:12px 0;border-radius:2px;font-size:.9rem}
+.msg.err{border-color:var(--bad);background:var(--bad-soft)}
+.msg.warn{border-color:var(--warn);background:#FBF2E3}
+.msg.info{border-color:var(--ink-3);background:var(--panel-2)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;font-size:.74rem;color:var(--ink-2);text-align:left;padding:8px 10px;border-bottom:2px solid var(--rule);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+td{padding:8px 10px;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+tbody tr:hover{background:var(--panel-2)}
+td.n,th.n{text-align:right;font-family:var(--font-data);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.code{font-family:var(--font-data);font-weight:600}
+.scroll{max-height:66vh;overflow:auto;border:1px solid var(--rule);border-radius:3px;background:var(--panel)}
+tr.void td{opacity:.42;text-decoration:line-through}
+.tag{display:inline-block;font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;font-size:.7rem;padding:2px 7px;border-radius:2px;color:#fff;white-space:nowrap}
+.link{color:var(--copper);cursor:pointer;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;font:inherit}
+
+/* ---------- signature: the harness rail ---------- */
+.rail{display:flex;gap:2px;align-items:stretch;height:22px;min-width:180px}
+.rail i{flex:1;position:relative;background:var(--rule-2);border-radius:1px;overflow:hidden}
+.rail i span{position:absolute;left:0;bottom:0;width:100%;background:var(--c)}
+.rail i.zero{background:repeating-linear-gradient(45deg,#E6E9E3,#E6E9E3 3px,#DCE0DA 3px,#DCE0DA 6px)}
+.railkey{display:flex;gap:2px;min-width:180px;margin-top:3px}
+.railkey b{flex:1;text-align:center;font-family:var(--font-data);font-size:.62rem;color:var(--ink-3);font-weight:400}
+
+/* ---------- modal ---------- */
+.veil{position:fixed;inset:0;background:rgba(16,24,31,.55);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:80;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--ink-2);border-radius:3px;width:min(760px,100%);padding:20px}
+.modal h3{font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px;font-size:1.15rem}
+.hidden{display:none !important}
+
+/* ---------- toast ---------- */
+.offbar{position:fixed;left:0;right:0;bottom:0;z-index:110;background:var(--warn);color:#fff;
+  padding:10px 16px;font-size:.9rem;text-align:center}
+.offbar.upd{background:var(--ink);border-top:3px solid var(--copper)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:120;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--ink);color:#F2F4EF;padding:11px 15px;border-radius:2px;border-left:4px solid var(--ok);max-width:380px;font-size:.9rem;box-shadow:0 5px 16px rgba(16,24,31,.28)}
+.toast.bad{border-left-color:var(--bad)}
+.toast.warn{border-left-color:var(--warn)}
+
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule-2)}
+.tl li .when{font-family:var(--font-data);font-size:.78rem;color:var(--ink-3);width:120px;flex:none}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.filters label.f{min-width:150px}
+
+@media(max-width:820px){
+  .wrap{flex-direction:column}
+  nav{width:100%;display:flex;overflow-x:auto;padding:0;border-right:0;border-bottom:1px solid var(--rule)}
+  nav a{border-left:0;border-bottom:3px solid transparent;padding:11px 14px;white-space:nowrap}
+  nav a.on{border-left:0;border-bottom-color:var(--copper)}
+  nav .head{display:none}
+  main{padding:16px 14px 60px}
+}
+@media print{
+  .top,nav,.noprint{display:none !important}
+  body{background:#fff}.card{border:0;padding:0}.scroll{max-height:none;border:0}
+  .veil{position:static;background:none;padding:0;display:block}.modal{border:0;width:100%;padding:0}
+}
+@media(prefers-reduced-motion:no-preference){.toast{animation:pop .18s ease-out}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Harsha <b>Factory OS</b></div>
+  <div class="pill" id="storePill" title="Where your data is being written"><span class="dot" id="storeDot"></span><span id="storeTxt">Starting…</span></div>
+  <div class="pill hidden" id="cloudPill" title="Supabase sync"><span class="dot" id="cloudDot"></span><span id="cloudTxt">Cloud</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn srch" id="btnSearch" title="Search anything (press / )"><span>&#8981;</span> Search <kbd>/</kbd></button>
+  <button class="tbtn" id="btnLink">Link data file</button>
+  <button class="tbtn" id="btnZoom" title="Bigger text for old monitors">A+</button>
+</header>
+
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="view"></main>
+</div>
+
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+<div id="offbar" class="offbar hidden">Working offline &mdash; entries are being saved on this device and will sync when the connection returns.</div>
+<div id="updbar" class="offbar upd hidden">A newer version of Factory OS is ready. <button class="link" id="updBtn" style="color:#fff">Reload now</button></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   HARSHA ENTERPRISES — FACTORY OS
+   Model: one append-only event ledger. Every table in this app is DERIVED.
+   Nothing is stored twice, so nothing can disagree with itself.
+   ========================================================================= */
+
+/* ---------- 1. STAGE DEFINITIONS ---------- */
+const STAGES = {
+  cutting  :{label:'Cutting',   short:'CUT', c:'var(--w-cut)', who:'Cut by',        q:'Qty cut'},
+  prework  :{label:'Prework',   short:'PRE', c:'var(--w-pre)', who:'Done by',       q:'Qty preworked'},
+  sending  :{label:'Sending',   short:'SND', c:'var(--w-snd)', who:'Sent to',       q:'Qty sent out'},
+  receiving:{label:'Receiving', short:'RCV', c:'var(--w-rcv)', who:'Received from', q:'Qty received back'},
+  tested   :{label:'Tested',    short:'TST', c:'var(--w-tst)', who:'Tested by',     q:'Qty tested'},
+  packed   :{label:'Packed',    short:'PCK', c:'var(--w-pck)', who:'Packed by',     q:'Qty to rack (stock in)'},
+  stockout :{label:'Stock out', short:'OUT', c:'var(--w-out)', who:'Issued to',     q:'Qty taken from rack'},
+  payment  :{label:'Payment',   short:'PAY', c:'var(--copper)', who:'Paid to',      q:'Amount paid'}
+};
+const ORDER = ['cutting','prework','sending','receiving','tested','packed','stockout'];
+/* Two separate tracks. Factory stages happen inside your premises and are your
+   workers' output. Job work stages move material off the premises and are a debt
+   somebody owes you. They must never be totalled together. */
+const FACTORY_STAGES = ['cutting','prework','tested','packed'];
+const JOB_STAGES     = ['sending','receiving'];
+
+/* ---------- 2. STATE ---------- */
+let DB = blankDB();
+let fileHandle = null;
+let saveTimer = null;
+let dirtyCount = 0;
+let route = 'log';
+let ui = { stage:'cutting', lastItem:'', filters:{} };
+
+function blankDB(){
+  return { app:'harsha-factory-os', version:2, createdAt:new Date().toISOString(),
+           lastSaved:null, ledger:[], deleted:[], staff:[], rates:{}, settings:{},
+           sync:{url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',auto:false,mode:'local'} };
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function num(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
+function norm(s){ return (s||'').toString().trim().replace(/\s+/g,' '); }
+function code(s){ return norm(s).toUpperCase(); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-IN'); }
+function dt(iso){ const d=new Date(iso); return isNaN(d)?'—':d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function dOnly(iso){ const d=new Date(iso); return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function monthKey(iso){ const d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function monthLabel(k){ const [y,m]=k.split('-'); return new Date(+y,+m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'}); }
+function thisMonth(){ return monthKey(new Date().toISOString()); }
+function rateKey(w,c){ return w+'\u0001'+c; }
+function localInput(d){ const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+
+/* ---------- 3. DERIVATION ENGINE ---------- */
+function blankItem(c){
+  return {code:c, cut:0, prework:0, sent:0, received:0, tested:0, stored:0, toOrder:0, stockOut:0,
+          rack:'', check:null, first:null, last:null, events:0};
+}
+function derive(){
+  const items={}, people={}, vendors={}, workers=new Set(), money={};
+  const acct=w=>money[w]||(money[w]={charges:0,paid:0,months:{}});
+  const mAdd=(w,k,f,v)=>{ const a=acct(w); const m=a.months[k]||(a.months[k]={charges:0,paid:0,sent:0,received:0}); m[f]+=v; };
+  for(const e of DB.ledger){
+    if(e.voided) continue;
+    if(e.worker) workers.add(e.worker);
+    if(e.stage==='payment'){
+      const w=e.worker; if(!w) continue;
+      acct(w).paid += num(e.amount);
+      mAdd(w, monthKey(e.ts), 'paid', num(e.amount));
+      continue;
+    }
+    const c=e.item; if(!c) continue;
+    const it = items[c] || (items[c]=blankItem(c));
+    const q=num(e.qty), q2=num(e.qty2);
+    switch(e.stage){
+      case 'cutting':   it.cut+=q; break;
+      case 'prework':   it.prework+=q; break;
+      case 'sending':   it.sent+=q; if(e.checkQty!=null&&e.checkQty!=='') it.check=num(e.checkQty); break;
+      case 'receiving': it.received+=q; break;
+      case 'tested':    it.tested+=q; break;
+      case 'packed':    it.stored+=q; it.toOrder+=q2; if(e.rack) it.rack=e.rack; break;
+      case 'stockout':  it.stockOut+=q; break;
+    }
+    if(e.stage==='receiving'){
+      const payable=Math.max(0,q-num(e.rejected))*num(e.rate);
+      if(payable){ acct(e.worker).charges+=payable; mAdd(e.worker,monthKey(e.ts),'charges',payable); }
+      mAdd(e.worker,monthKey(e.ts),'received',q);
+    }
+    if(e.stage==='sending') mAdd(e.worker,monthKey(e.ts),'sent',q);
+    it.events++;
+    if(!it.first||e.ts<it.first) it.first=e.ts;
+    if(!it.last ||e.ts>it.last ) it.last =e.ts;
+
+    if(e.worker){
+      if(['cutting','prework','tested','packed'].includes(e.stage)){
+        const p = people[e.worker] || (people[e.worker]={});
+        const r = p[c] || (p[c]={cutting:0,prework:0,tested:0,packed:0,last:null});
+        if(e.stage==='packed') r.packed += q+q2; else r[e.stage]+=q;
+        if(!r.last||e.ts>r.last) r.last=e.ts;
+      }
+      if(e.stage==='sending'||e.stage==='receiving'){
+        const v = vendors[e.worker] || (vendors[e.worker]={});
+        const r = v[c] || (v[c]={sent:0,received:0,last:null});
+        if(e.stage==='sending') r.sent+=q; else r.received+=q;
+        if(!r.last||e.ts>r.last) r.last=e.ts;
+      }
+    }
+  }
+  for(const c in items){
+    const it=items[c];
+    it.packedTotal = it.stored+it.toOrder;
+    it.floorWip    = it.cut - it.packedTotal;      // total still open, anywhere
+    it.stockBal    = it.stored - it.stockOut;
+    it.withVendor  = it.sent - it.received;        // sitting at a job worker
+    it.inFactory   = it.floorWip - it.withVendor;  // physically on your premises
+    it.active      = it.floorWip>0 || it.stockBal>0 || it.withVendor>0;
+  }
+  for(const w in money) money[w].balance = money[w].charges - money[w].paid;
+  return {items, people, vendors, money, workers:[...workers].sort((a,b)=>a.localeCompare(b))};
+}
+let S = derive();
+function recompute(){ S = derive(); }
+
+function itemList(){
+  return Object.values(S.items).sort((a,b)=>
+    (b.active?1:0)-(a.active?1:0) || (b.last||'').localeCompare(a.last||''));
+}
+function problems(){
+  const out=[];
+  for(const it of Object.values(S.items)){
+    if(it.stockBal<0) out.push({item:it.code, t:'Rack balance is negative ('+fmt(it.stockBal)+'). More was taken out than packed in.'});
+    if(it.floorWip<0) out.push({item:it.code, t:'Packed qty is higher than cut qty by '+fmt(-it.floorWip)+'. A cutting entry is probably missing.'});
+    if(it.withVendor<0) out.push({item:it.code, t:'Received '+fmt(-it.withVendor)+' more than was sent out. Check the sending entries.'});
+    if(it.cut===0 && it.events>0) out.push({item:it.code, t:'Work logged but no cutting entry exists. Floor balance cannot be trusted.'});
+  }
+  return out;
+}
+
+/* ---------- 4. PERSISTENCE ----------
+   Layer 1 : localStorage mirror  — always on, survives tab close.
+   Layer 2 : real .json file on disk via File System Access API — silent writes
+             after one permission grant, reopened automatically next launch.
+   Layer 3 : rolling snapshots + manual export for browsers without layer 2.
+------------------------------------- */
+const LS_KEY='harsha_factory_os_v1';
+const LS_SNAP='harsha_factory_os_snaps';
+const canFS = typeof window.showSaveFilePicker === 'function';
+
+function idb(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open('harsha_os',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+}
+async function idbSet(k,v){ try{ const d=await idb(); return new Promise(res=>{
+  const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(true); t.onerror=()=>res(false);
+});}catch(e){ return false; } }
+async function idbGet(k){ try{ const d=await idb(); return new Promise(res=>{
+  const t=d.transaction('kv','readonly'); const q=t.objectStore('kv').get(k);
+  q.onsuccess=()=>res(q.result); q.onerror=()=>res(null);
+});}catch(e){ return null; } }
+
+function setStore(kind,txt){
+  const dot=document.getElementById('storeDot'), t=document.getElementById('storeTxt');
+  dot.className='dot '+kind; t.textContent=txt;
+}
+function saveLocal(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
+  catch(e){ toast('Browser storage is full. Export a backup now.','bad',9000); return false; }
+}
+function snapshot(){
+  try{
+    const s=JSON.parse(localStorage.getItem(LS_SNAP)||'[]');
+    s.unshift({at:new Date().toISOString(), n:DB.ledger.length, data:JSON.stringify(DB)});
+    while(s.length>8 || JSON.stringify(s).length>2500000) s.pop();
+    localStorage.setItem(LS_SNAP, JSON.stringify(s));
+  }catch(e){}
+}
+async function writeFile(){
+  if(!fileHandle) return false;
+  try{
+    const perm = await fileHandle.queryPermission({mode:'readwrite'});
+    if(perm!=='granted') return false;
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(DB,null,1));
+    await w.close();
+    return true;
+  }catch(e){ console.warn(e); return false; }
+}
+function touch(){ DB.lastSaved=new Date().toISOString(); dirtyCount++; saveLocal(); scheduleSave(); pushSoon(); }
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  setStore(fileHandle?'live':'mem','Saving…');
+  saveTimer=setTimeout(save,600);
+}
+async function save(){
+  saveLocal();
+  const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(fileHandle){
+    const ok=await writeFile();
+    if(ok){ setStore('live', fileHandle.name+' · saved '+t); dirtyCount=0; return; }
+    setStore('err','File link lost — click “Link data file”');
+    return;
+  }
+  if(cloudPrimary()){ setStore('live','Supabase is the record'); dirtyCount=0; return; }
+  setStore('mem','Browser only · saved '+t);
+  if(dirtyCount>=25){ toast('25 entries since your last file backup. Open Backup & data and save a copy.','warn',9000); dirtyCount=0; }
+}
+async function linkFile(){
+  if(!canFS){
+    toast('This browser cannot write files directly. Use Backup & data → Save a copy instead.','warn',8000);
+    return go('data');
+  }
+  try{
+    fileHandle = await window.showSaveFilePicker({
+      suggestedName:'harsha-factory-os.json',
+      types:[{description:'Factory OS data',accept:{'application/json':['.json']}}]
+    });
+    await idbSet('fileHandle', fileHandle);
+    await save();
+    toast('Linked to '+fileHandle.name+'. Every change now writes there automatically.');
+  }catch(e){ /* user cancelled */ }
+}
+async function restoreLink(){
+  if(!canFS) return false;
+  const h = await idbGet('fileHandle');
+  if(!h) return false;
+  const perm = await h.queryPermission({mode:'readwrite'});
+  if(perm==='granted'){ fileHandle=h; return true; }
+  setStore('err','Click “Link data file” to reconnect '+h.name);
+  window.__pendingHandle=h;
+  return false;
+}
+async function reconnect(){
+  const h=window.__pendingHandle; if(!h) return linkFile();
+  const p=await h.requestPermission({mode:'readwrite'});
+  if(p==='granted'){ fileHandle=h; await loadFromFile(); await save(); render();
+    toast('Reconnected to '+h.name+'.'); }
+  else linkFile();
+}
+async function loadFromFile(){
+  if(!fileHandle) return false;
+  try{
+    const f=await fileHandle.getFile();
+    const txt=await f.text();
+    if(!txt.trim()) return false;
+    const d=JSON.parse(txt);
+    if(d && Array.isArray(d.ledger)){ DB=migrate(d); return true; }
+  }catch(e){ console.warn(e); }
+  return false;
+}
+function migrate(d){
+  const out=Object.assign(blankDB(), d);
+  out.staff=Array.isArray(d.staff)?d.staff:[];
+  out.deleted=Array.isArray(d.deleted)?d.deleted:[];
+  out.sync=Object.assign({url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',auto:false,mode:'local'}, d.sync||{});
+  out.rates=(d.rates&&typeof d.rates==='object')?d.rates:{};
+  out.ledger=(d.ledger||[]).map(e=>Object.assign({
+    id:uid(), ts:new Date().toISOString(), stage:'cutting', item:'', worker:'',
+    qty:0, qty2:0, checkQty:'', rack:'', challan:'', rate:0, rejected:0, amount:0, note:'', voided:false
+  }, e));
+  return out;
+}
+async function boot(){
+  const linked = await restoreLink();
+  let fromFile=false;
+  if(linked) fromFile = await loadFromFile();
+  let local=null;
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw) local=migrate(JSON.parse(raw)); }catch(e){}
+  if(fromFile && local && local.lastSaved && (!DB.lastSaved || local.lastSaved>DB.lastSaved)){
+    if(confirm('This browser holds newer work than the linked file.\n\nBrowser: '+dt(local.lastSaved)+' ('+local.ledger.length+' entries)\nFile: '+(DB.lastSaved?dt(DB.lastSaved):'unknown')+' ('+DB.ledger.length+' entries)\n\nUse the browser copy?')) DB=local;
+  } else if(!fromFile && local){ DB=local; }
+  recompute();
+  if(fileHandle) setStore('live', fileHandle.name+' · linked');
+  else if(!window.__pendingHandle) setStore('mem', canFS?'Browser only — link a file':'Browser only');
+  render();
+  sbAutoStart();
+  if(cloudPrimary()){
+    cloudStatus('mem','Loading from Supabase\u2026');
+    sbSync(true).then(()=>{ recompute(); render(); });
+  } else if(!fileHandle && !window.__pendingHandle && DB.ledger.length===0) go('data');
+}
+
+/* ---------- 5. WRITE OPERATIONS ---------- */
+function addEvent(ev){
+  DB.ledger.push(Object.assign({id:uid(),voided:false,createdAt:new Date().toISOString()},ev));
+  DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
+  recompute(); snapshot(); touch();
+}
+function editEvent(id,patch){
+  const e=DB.ledger.find(x=>x.id===id); if(!e) return;
+  e.history=(e.history||[]).concat([{at:new Date().toISOString(),was:JSON.parse(JSON.stringify(
+    {ts:e.ts,stage:e.stage,item:e.item,worker:e.worker,qty:e.qty,qty2:e.qty2,rack:e.rack,note:e.note}))}]);
+  Object.assign(e,patch); e.editedAt=new Date().toISOString();
+  DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
+  recompute(); snapshot(); touch();
+}
+/* Deleting is a real erase. It records a tombstone so the row is also removed
+   from Supabase, and so a later pull cannot resurrect it. */
+function deleteEvent(ids){
+  ids=[].concat(ids);
+  DB.deleted=(DB.deleted||[]).concat(ids.filter(x=>DB.deleted.indexOf(x)===-1));
+  DB.ledger=DB.ledger.filter(e=>ids.indexOf(e.id)===-1);
+  recompute(); snapshot(); touch();
+}
+function toggleVoid(id){
+  const e=DB.ledger.find(x=>x.id===id); if(!e) return;
+  e.voided=!e.voided; e.editedAt=new Date().toISOString();
+  recompute(); snapshot(); touch(); render();
+  toast(e.voided?'Entry cancelled. All totals updated.':'Entry restored.');
+}
+
+/* ---------- 6. VALIDATION (the anti-typo layer) ---------- */
+function validate(v){
+  const errs=[], warns=[];
+  if(v.stage==='payment'){
+    if(!v.worker) errs.push('Name is required on a payment.');
+    if(!(v.amount>0)) errs.push('Amount must be more than zero.');
+    return {errs,warns};
+  }
+  if(!v.item) errs.push('Item code is required.');
+  if(v.stage!=='stockout' && !v.worker) errs.push(STAGES[v.stage].who+' is required.');
+  const qTotal = (v.stage==='packed') ? num(v.qty)+num(v.qty2) : num(v.qty);
+  if(!(qTotal>0)) errs.push(v.stage==='packed'
+    ? 'Enter a quantity in at least one box \u2014 to rack, straight to order, or split between the two.'
+    : 'Quantity must be more than zero.');
+  if(qTotal>100000) warns.push('Quantity is unusually large ('+fmt(qTotal)+'). Check for an extra digit.');
+  if(new Date(v.ts) > new Date(Date.now()+60000)) warns.push('This entry is dated in the future.');
+
+  const it = S.items[v.item];
+  if(!it){
+    if(v.stage!=='cutting') warns.push('“'+v.item+'” is a brand new code and the first entry is not Cutting. Floor balance will read negative until cutting is logged.');
+    return {errs,warns};
+  }
+  if(v.stage==='prework' && it.prework+v.qty > it.cut && it.cut>0)
+    warns.push('Prework total would reach '+fmt(it.prework+v.qty)+' against '+fmt(it.cut)+' cut.');
+  if(v.stage==='sending'){
+    if(v.qty>it.inFactory) warns.push('Only '+fmt(it.inFactory)+' pcs are physically in the factory. '+fmt(it.withVendor)+' pcs are already out at job work.');
+  }
+  if(v.stage==='receiving'){
+    const pend = (S.vendors[v.worker]&&S.vendors[v.worker][v.item]) ? S.vendors[v.worker][v.item].sent-S.vendors[v.worker][v.item].received : 0;
+    if(v.qty>pend) errs.push(v.worker+' has only '+fmt(pend)+' pcs pending on '+v.item+'. You cannot receive '+fmt(v.qty)+' back. Log the sending entry first, or tick Force.');
+  }
+  if(v.stage==='tested' && it.tested+v.qty>it.cut && it.cut>0)
+    warns.push('Tested total would reach '+fmt(it.tested+v.qty)+' against '+fmt(it.cut)+' cut.');
+  if(v.stage==='packed'){
+    const total=v.qty+num(v.qty2);
+    if(total>it.floorWip) errs.push('Only '+fmt(it.floorWip)+' pcs are still open on the floor. Packing '+fmt(total)+' would break the balance. Tick Force to override.');
+  }
+  if(v.stage==='stockout' && v.qty>it.stockBal)
+    errs.push('Rack holds '+fmt(it.stockBal)+' pcs of '+v.item+'. You cannot issue '+fmt(v.qty)+'. Tick Force to override.');
+
+  const cutoff=Date.now()-90000;
+  const dup=DB.ledger.find(e=>!e.voided&&e.stage===v.stage&&e.item===v.item&&e.worker===v.worker&&num(e.qty)===v.qty&&new Date(e.createdAt||e.ts).getTime()>cutoff);
+  if(dup) warns.push('An identical entry was logged less than 2 minutes ago. Submit again only if this is a second batch.');
+  return {errs,warns};
+}
+
+/* ---------- 7. UI HELPERS ---------- */
+function toast(msg,kind,ms){
+  const d=document.createElement('div');
+  d.className='toast'+(kind?' '+kind:''); d.textContent=msg;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>d.remove(), ms||4000);
+}
+function tag(stage){ const s=STAGES[stage]; return '<span class="tag" style="background:'+s.c+'">'+s.short+'</span>'; }
+function rail(it){
+  const max=Math.max(it.cut, it.prework, it.tested, it.packedTotal, 1);
+  const seg=[['cutting',it.cut],['prework',it.prework],['sending',it.sent],['receiving',it.received],
+             ['tested',it.tested],['packed',it.packedTotal],['stockout',it.stockOut]];
+  return '<div class="rail" title="'+seg.map(s=>STAGES[s[0]].label+': '+fmt(s[1])).join(' · ')+'">'+
+    seg.map(s=>{ const h=Math.min(100,Math.round(s[1]/max*100));
+      return s[1]<=0 ? '<i class="zero"></i>'
+        : '<i style="--c:'+STAGES[s[0]].c+'"><span style="height:'+Math.max(h,8)+'%"></span></i>'; }).join('')+'</div>';
+}
+function modal(html){
+  const m=document.getElementById('modal');
+  m.className='veil'; m.innerHTML='<div class="modal">'+html+'</div>';
+  m.onclick=e=>{ if(e.target===m) closeModal(); };
+  document.onkeydown=e=>{ if(e.key==='Escape') closeModal(); };
+}
+function closeModal(){ const m=document.getElementById('modal'); m.className='hidden'; m.innerHTML=''; }
+
+/* searchable combobox that also accepts brand new values */
+function combo(id, value, options, placeholder){
+  return '<div class="combo" id="wrap_'+id+'">'+
+    '<input type="text" id="'+id+'" autocomplete="off" spellcheck="false" value="'+esc(value)+'" placeholder="'+esc(placeholder||'Type to search or add new')+'">'+
+    '<div class="list" id="list_'+id+'"></div></div>';
+}
+function bindCombo(id, getOptions, onPick){
+  const wrap=document.getElementById('wrap_'+id), inp=document.getElementById(id), list=document.getElementById('list_'+id);
+  if(!inp) return;
+  let hi=-1;
+  function draw(){
+    const q=norm(inp.value).toLowerCase();
+    const opts=getOptions().filter(o=>o.v.toLowerCase().includes(q)).slice(0,60);
+    let html=opts.map((o,i)=>'<div data-v="'+esc(o.v)+'" class="'+(i===hi?'hi':'')+'"><span>'+esc(o.v)+'</span><span class="meta">'+esc(o.meta||'')+'</span></div>').join('');
+    const exact=opts.some(o=>o.v.toLowerCase()===q);
+    if(q && !exact) html='<div class="new" data-v="'+esc(inp.value)+'">Add new: '+esc(inp.value)+'</div>'+html;
+    list.innerHTML = html || '<div class="meta" style="padding:8px 10px">Nothing yet — just type the name</div>';
+    wrap.classList.add('open');
+  }
+  inp.addEventListener('focus',()=>{hi=-1;draw();});
+  inp.addEventListener('input',()=>{hi=-1;draw(); if(onPick) onPick(inp.value);});
+  inp.addEventListener('keydown',e=>{
+    const rows=[...list.querySelectorAll('div[data-v]')];
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,rows.length-1);draw();}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);draw();}
+    else if(e.key==='Enter'&&hi>=0&&rows[hi]){e.preventDefault();inp.value=rows[hi].dataset.v;wrap.classList.remove('open');if(onPick)onPick(inp.value);}
+    else if(e.key==='Escape'){wrap.classList.remove('open');}
+  });
+  list.addEventListener('mousedown',e=>{
+    const r=e.target.closest('div[data-v]'); if(!r) return;
+    e.preventDefault(); inp.value=r.dataset.v; wrap.classList.remove('open'); if(onPick) onPick(inp.value);
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>wrap.classList.remove('open'),120));
+}
+const itemOptions = ()=>itemList().map(i=>({v:i.code, meta:(i.active? 'floor '+fmt(i.floorWip)+' · rack '+fmt(i.stockBal) : 'closed')}));
+function namesFor(stages){
+  const seen={};
+  for(const e of DB.ledger){ if(e.voided||!e.worker) continue;
+    if(stages.includes(e.stage)) seen[e.worker]=(seen[e.worker]||0)+1; }
+  return Object.keys(seen).sort((a,b)=>a.localeCompare(b)).map(w=>({v:w,meta:seen[w]+' entries'}));
+}
+const staffOptions  = ()=>{ const a=namesFor(FACTORY_STAGES.concat(['stockout'])); return a.length?a:S.workers.map(w=>({v:w,meta:''})); };
+const vendorOptions = ()=>{
+  const a=namesFor(JOB_STAGES);
+  const pend={};
+  for(const w in S.vendors){ let p=0; for(const c in S.vendors[w]) p+=S.vendors[w][c].sent-S.vendors[w][c].received; pend[w]=p; }
+  a.forEach(o=>{ if(pend[o.v]) o.meta=fmt(pend[o.v])+' pcs pending'; });
+  return a;
+};
+const workerOptions = ()=>S.workers.map(w=>({v:w, meta:''}));
+
+/* ---------- 8. ROUTER ---------- */
+const VIEWS={
+  log     :{name:'Log factory work', render:vLog},
+  floor   :{name:'Factory floor',    render:vFloor},
+  stock   :{name:'Rack stock',       render:vStock},
+  people  :{name:'Worker record',    render:vPeople},
+  job     :{name:'Send / receive',   render:vJob},
+  ledger  :{name:'Job work ledger',  render:vLedger},
+  records :{name:'Records / fix',    render:vRecords},
+  data    :{name:'Backup & data',    render:vData},
+  cloud   :{name:'Cloud sync',       render:vCloud}
+};
+const NAV=[
+  {head:'Factory process', keys:['log','floor','stock','people']},
+  {head:'Job work',        keys:['job','ledger']},
+  {head:'Everything else', keys:['records','data','cloud']}
+];
+function go(r){ route=r; render(); window.scrollTo(0,0); }
+function openLines(){
+  let n=0;
+  for(const w in S.vendors) for(const c in S.vendors[w]) if(S.vendors[w][c].sent-S.vendors[w][c].received!==0) n++;
+  return n;
+}
+function render(){
+  recompute();
+  const counts={
+    floor  :Object.values(S.items).filter(i=>i.inFactory>0).length,
+    stock  :Object.values(S.items).filter(i=>i.stockBal>0).length,
+    ledger :openLines(),
+    records:DB.ledger.length
+  };
+  document.getElementById('nav').innerHTML = NAV.map((g,gi)=>
+    '<div class="head'+(gi===0?' first':'')+'">'+g.head+'</div>'+
+    g.keys.map(k=>'<a data-go="'+k+'" class="'+(route===k?'on':'')+'">'+VIEWS[k].name+
+      (counts[k]?'<span class="cnt">'+counts[k]+'</span>':'')+'</a>').join('')
+  ).join('');
+  document.getElementById('view').innerHTML = VIEWS[route].render();
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>go(a.dataset.go));
+  if(route==='log')     afterLog();
+  if(route==='job')     afterJob();
+  if(route==='ledger')  afterLedger();
+  if(route==='people')  afterPeople();
+  if(route==='records') afterRecords();
+  if(route==='data')    afterData();
+  if(route==='cloud')   afterCloud();
+}
+
+/* ---------- 9. VIEW: FACTORY WORK ---------- */
+function vLog(){
+  if(!FACTORY_STAGES.includes(ui.stage) && ui.stage!=='stockout') ui.stage='cutting';
+  const st=ui.stage, s=STAGES[st];
+  const probs=problems();
+  const btn=(k,i)=>{ const a=STAGES[k];
+    return '<button data-stage="'+k+'" aria-pressed="'+(k===st)+'" style="--sc:'+a.c+'">'+
+      '<span class="bar"></span><span class="n">'+(i||'')+'</span><span class="l">'+a.label+'</span></button>'; };
+  return '<h1>Factory work</h1><p class="sub stripe">Work done inside your premises by your own people. Material leaving the factory for a karigar is logged under <button class="link" data-go="job">Send / receive</button> instead — it belongs to the ledger, not to the floor.</p>'+
+  (probs.length? '<div class="msg err"><b>'+probs.length+' item'+(probs.length>1?'s need':' needs')+' attention.</b> <button class="link" data-go="floor">Open factory floor</button></div>':'')+
+  '<div class="stages">'+FACTORY_STAGES.map((k,i)=>btn(k,i+1)).join('')+'</div>'+
+  '<div class="row" style="margin:-8px 0 18px"><span class="hint">Finished goods leaving the rack:</span>'+
+    '<div class="stages" style="flex:0 0 200px;margin:0">'+btn('stockout','')+'</div></div>'+
+  '<div class="card"><form id="f" autocomplete="off">'+
+    '<div class="fields">'+
+      '<label class="f"><span class="lbl">Item code</span>'+combo('f_item',ui.lastItem,[],'Type code or add new')+'<span class="hint" id="itemHint"></span></label>'+
+      (st==='stockout'
+        ? '<label class="f"><span class="lbl">Issued to <span style="color:var(--ink-3)">(optional)</span></span>'+combo('f_worker','',[],'Name or order reference')+'</label>'
+        : '<label class="f"><span class="lbl">'+s.who+'</span>'+combo('f_worker','',[],'Type name or add new')+'</label>')+
+      (st==='packed'
+        ? '<label class="f"><span class="lbl">Qty straight to order</span><input type="number" id="f_qty2" step="any" min="0" value="0" inputmode="decimal"><span class="hint">Packed and shipped without ever sitting on a rack. Never enters stock.</span></label>'+
+          '<label class="f"><span class="lbl">Qty onto the rack</span><input type="number" id="f_qty" step="any" min="0" value="0" inputmode="decimal"><span class="hint">Leave this 0 if the whole lot went straight to the customer.</span></label>'
+        : '<label class="f"><span class="lbl">'+s.q+'</span><input type="number" id="f_qty" step="any" min="0" inputmode="decimal"></label>')+
+      (st==='packed'?'<label class="f"><span class="lbl">Rack number</span><input type="text" id="f_rack"></label>':'')+
+      '<label class="f"><span class="lbl">Date &amp; time</span><input type="datetime-local" id="f_ts" value="'+localInput(new Date())+'"><span class="hint">Change it to log yesterday\u2019s work.</span></label>'+
+      '<label class="f"><span class="lbl">Note <span style="color:var(--ink-3)">(optional)</span></span><input type="text" id="f_note"></label>'+
+    '</div>'+
+    '<div id="live"></div>'+
+    '<div class="row" style="margin-top:16px">'+
+      '<button type="submit" class="btn">Save entry</button>'+
+      '<label class="row" style="gap:6px;font-size:.86rem;color:var(--ink-2)"><input type="checkbox" id="f_force" style="width:auto"> Force (ignore balance checks)</label>'+
+    '</div>'+
+  '</form></div>'+ recentCard(FACTORY_STAGES.concat(['stockout']));
+}
+function recentCard(stages){
+  const rows=DB.ledger.filter(e=>!stages||stages.includes(e.stage)).slice(-8).reverse();
+  if(!rows.length) return '<div class="card"><h2>Recent</h2><p class="sub" style="margin:0">Nothing logged yet. The first entry for any item should be Cutting — that is what opens the floor balance.</p></div>';
+  return '<div class="card"><h2>Last 8 entries</h2><table><tbody>'+rows.map(e=>
+    '<tr class="'+(e.voided?'void':'')+'"><td>'+tag(e.stage)+'</td><td class="code"><button class="link" data-item="'+esc(e.item)+'">'+esc(e.item)+'</button></td>'+
+    '<td>'+esc(e.worker||'\u2014')+'</td><td class="n">'+fmt(num(e.qty)+num(e.qty2))+'</td><td style="color:var(--ink-3);font-size:.82rem">'+dt(e.ts)+'</td>'+
+    '<td style="text-align:right"><button class="link" data-void="'+e.id+'">'+(e.voided?'restore':'cancel')+'</button></td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function afterLog(){
+  document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{ui.stage=b.dataset.stage;render();});
+  document.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>toggleVoid(b.dataset.void));
+  bindCombo('f_item', itemOptions, ()=>liveCheck());
+  bindCombo('f_worker', staffOptions, ()=>liveCheck());
+  ['f_qty','f_qty2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input',liveCheck); });
+  const it=document.getElementById('f_item'); if(it) it.focus();
+  liveCheck();
+  document.getElementById('f').onsubmit=e=>{ e.preventDefault(); submitEntry(); };
+}
+function readForm(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:'';};
+  return { stage:ui.stage, item:code(g('f_item')), worker:norm(g('f_worker')),
+           qty:num(g('f_qty')), qty2:num(g('f_qty2')), checkQty:'',
+           rack:norm(g('f_rack')), note:norm(g('f_note')),
+           ts:new Date(g('f_ts')||Date.now()).toISOString() };
+}
+function liveCheck(){
+  const v=readForm(), box=document.getElementById('live'), hint=document.getElementById('itemHint');
+  if(hint){
+    const it=S.items[v.item];
+    hint.textContent = !v.item ? '' : it
+      ? 'In factory '+fmt(it.inFactory)+' \u00b7 at job work '+fmt(it.withVendor)+' \u00b7 on rack '+fmt(it.stockBal)
+      : 'New item code \u2014 will be created on save';
+  }
+  if(!box) return;
+  const qTotal = (v.stage==='packed') ? num(v.qty)+num(v.qty2) : num(v.qty);
+  if(!v.item || !qTotal){ box.innerHTML=''; return; }
+  showChecks(box, validate(v));
+  if(v.stage==='packed'){
+    const it=S.items[v.item];
+    box.innerHTML += '<div class="msg info">Packing <b>'+fmt(qTotal)+'</b> pcs \u2014 '+
+      fmt(num(v.qty))+' onto the rack, '+fmt(num(v.qty2))+' straight to order.'+
+      (it? ' That leaves <b>'+fmt(it.floorWip-qTotal)+'</b> open on this item'+
+           ((it.floorWip-qTotal)===0?' \u2014 the job closes and drops off the active lists.':'.') : '')+
+      '</div>';
+  }
+}
+function showChecks(box,r){
+  box.innerHTML =
+    (r.errs.length? '<div class="msg err"><b>Blocked</b><ul>'+r.errs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+    (r.warns.length?'<div class="msg warn"><b>Check this</b><ul>'+r.warns.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'');
+}
+function submitEntry(){
+  const v=readForm();
+  const force=document.getElementById('f_force').checked;
+  const {errs,warns}=validate(v);
+  if(errs.length && !force){ liveCheck(); toast(errs[0],'bad',6000); return; }
+  if(warns.length && !force && !confirm(warns.join('\n\n')+'\n\nSave anyway?')) return;
+  addEvent({ts:v.ts, stage:v.stage, item:v.item, worker:v.worker, qty:v.qty,
+            qty2:v.stage==='packed'?v.qty2:0, checkQty:'',
+            rack:v.rack, note:v.note, forced:force||undefined});
+  ui.lastItem=v.item;
+  toast(STAGES[v.stage].label+' \u00b7 '+v.item+' \u00b7 '+fmt(v.qty+(v.stage==='packed'?v.qty2:0))+' pcs saved.');
+  render();
+}
+
+/* ---------- 10. VIEW: FLOOR ---------- */
+function vFloor(){
+  const list=itemList();
+  const open=list.filter(i=>i.floorWip>0);
+  const tot=k=>list.reduce((a,i)=>a+i[k],0);
+  const probs=problems();
+  return '<h1>Factory floor</h1><p class="sub stripe">Everything still owed to the rack, split by where it physically is. <b>In factory</b> is your responsibility. <b>At job work</b> is somebody else\u2019s \u2014 that column is the ledger, not the floor.</p>'+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    stat('Open jobs',open.length)+
+    stat('Pieces in factory',fmt(tot('inFactory')))+
+    stat('Pieces at job work',fmt(tot('withVendor')))+
+    stat('Total still open',fmt(tot('floorWip')))+
+  '</div>'+
+  (probs.length?'<div class="msg err"><b>Needs a correction</b><ul>'+probs.map(p=>'<li><b>'+esc(p.item)+'</b> \u2014 '+esc(p.t)+'</li>').join('')+'</ul></div>':'')+
+  '<div class="row noprint" style="margin-bottom:10px"><button class="btn alt sm" onclick="window.print()">Print this list</button></div>'+
+  '<div class="scroll"><table><thead><tr><th>Item</th><th>Progress</th><th class="n">Cut</th><th class="n">Prework</th>'+
+  '<th class="n">Tested</th><th class="n">Packed</th><th class="n">In factory</th><th class="n">At job work</th><th class="n">Total open</th><th class="n">Rack</th><th>Last move</th></tr></thead><tbody>'+
+  (list.length? list.map(i=>
+    '<tr><td class="code"><button class="link" data-item="'+esc(i.code)+'">'+esc(i.code)+'</button></td>'+
+    '<td>'+rail(i)+'</td><td class="n">'+fmt(i.cut)+'</td><td class="n">'+fmt(i.prework)+'</td>'+
+    '<td class="n">'+fmt(i.tested)+'</td><td class="n">'+fmt(i.packedTotal)+'</td>'+
+    '<td class="n"><b'+(i.inFactory<0?' style="color:var(--bad)"':'')+'>'+fmt(i.inFactory)+'</b></td>'+
+    '<td class="n"'+(i.withVendor<0?' style="color:var(--bad)"':(i.withVendor>0?' style="color:var(--w-snd)"':''))+'>'+fmt(i.withVendor)+'</td>'+
+    '<td class="n"'+(i.floorWip<0?' style="color:var(--bad)"':'')+'>'+fmt(i.floorWip)+'</td>'+
+    '<td class="n"'+(i.stockBal<0?' style="color:var(--bad)"':'')+'>'+fmt(i.stockBal)+'</td>'+
+    '<td style="color:var(--ink-3);font-size:.82rem">'+dOnly(i.last)+'</td></tr>').join('')
+   : '<tr><td colspan="11" style="padding:24px;color:var(--ink-3)">No jobs yet. Log a Cutting entry to open the first one.</td></tr>')+
+  '</tbody></table></div>';
+}
+function stat(k,v,cls){ return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
+
+/* ---------- 11. VIEW: STOCK ---------- */
+function vStock(){
+  const rows=itemList().filter(i=>i.stored>0||i.stockOut>0);
+  const bal=rows.reduce((a,i)=>a+i.stockBal,0);
+  return '<h1>Rack stock</h1><p class="sub">Finished goods sitting in the racks. Straight-to-order pieces are counted separately because they never touched a rack.</p>'+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    stat('Codes on rack',rows.filter(i=>i.stockBal>0).length)+
+    stat('Pieces on rack',fmt(bal))+
+    stat('Issued out, all time',fmt(rows.reduce((a,i)=>a+i.stockOut,0)))+
+    stat('Straight to order',fmt(rows.reduce((a,i)=>a+i.toOrder,0)))+
+  '</div>'+
+  '<div class="scroll"><table><thead><tr><th>Item</th><th>Rack no.</th><th class="n">Packed in</th><th class="n">Issued out</th><th class="n">Balance</th><th class="n">To order</th><th>Last move</th></tr></thead><tbody>'+
+  (rows.length? rows.map(i=>
+    '<tr><td class="code"><button class="link" data-item="'+esc(i.code)+'">'+esc(i.code)+'</button></td>'+
+    '<td>'+esc(i.rack||'—')+'</td><td class="n">'+fmt(i.stored)+'</td><td class="n">'+fmt(i.stockOut)+'</td>'+
+    '<td class="n"><b'+(i.stockBal<0?' style="color:var(--bad)"':'')+'>'+fmt(i.stockBal)+'</b></td>'+
+    '<td class="n">'+fmt(i.toOrder)+'</td><td style="color:var(--ink-3);font-size:.82rem">'+dOnly(i.last)+'</td></tr>').join('')
+   :'<tr><td colspan="7" style="padding:24px;color:var(--ink-3)">Nothing packed yet.</td></tr>')+
+  '</tbody></table></div>';
+}
+
+/* ---------- 12. JOB WORK: ENTRY, LEDGER, PAYMENTS ---------- */
+function jobLines(person){
+  const out=[];
+  for(const w in S.vendors){
+    if(person && w!==person) continue;
+    for(const c in S.vendors[w]){
+      const r=S.vendors[w][c];
+      out.push({w, c, sent:r.sent, rec:r.received, pend:r.sent-r.received, last:r.last});
+    }
+  }
+  return out.sort((a,b)=>b.pend-a.pend);
+}
+const daysSince = iso => Math.floor((Date.now()-new Date(iso))/86400000);
+function jobNames(){
+  const s=new Set();
+  for(const e of DB.ledger){ if(!e.voided&&e.worker&&(JOB_STAGES.includes(e.stage)||e.stage==='payment')) s.add(e.worker); }
+  return [...s].sort((a,b)=>a.localeCompare(b));
+}
+function allMonths(){
+  const s=new Set();
+  for(const e of DB.ledger){ if(!e.voided) s.add(monthKey(e.ts)); }
+  s.add(thisMonth());
+  return [...s].sort().reverse();
+}
+
+/* ---- 12a. Send / receive ---- */
+function vJob(){
+  const dir = (ui.jobDir==='receiving')?'receiving':'sending';
+  const person = norm(ui.jobPerson||'');
+  const lines = person ? jobLines(person).filter(l=>l.pend!==0) : [];
+  const s=STAGES[dir];
+  return '<h1>Send / receive</h1><p class="sub stripe">Material handed to an outside karigar and taken back from him. Every entry here moves his ledger \u2014 nothing here counts as factory production.</p>'+
+  '<div class="stages" style="max-width:460px">'+
+    '<button data-dir="sending" aria-pressed="'+(dir==='sending')+'" style="--sc:var(--w-snd)"><span class="bar"></span><span class="n">out</span><span class="l">Send out</span></button>'+
+    '<button data-dir="receiving" aria-pressed="'+(dir==='receiving')+'" style="--sc:var(--w-rcv)"><span class="bar"></span><span class="n">in</span><span class="l">Receive back</span></button>'+
+  '</div>'+
+  '<div class="card"><form id="jf" autocomplete="off"><div class="fields">'+
+    '<label class="f"><span class="lbl">'+s.who+'</span>'+combo('j_worker',person,[],'Karigar or firm name')+'<span class="hint" id="jWho"></span></label>'+
+    '<label class="f"><span class="lbl">Item code</span>'+combo('j_item',ui.lastItem,[],'Type code or add new')+'<span class="hint" id="jItem"></span></label>'+
+    '<label class="f"><span class="lbl">'+s.q+'</span><input type="number" id="j_qty" step="any" min="0" inputmode="decimal"></label>'+
+    (dir==='receiving'?'<label class="f"><span class="lbl">Rejected, not payable <span style="color:var(--ink-3)">(optional)</span></span><input type="number" id="j_rej" step="any" min="0" value="0"><span class="hint">Came back but you will not pay for it.</span></label>':'')+
+    (dir==='receiving'?'<label class="f"><span class="lbl">Rate per piece</span><input type="number" id="j_rate" step="any" min="0"><span class="hint" id="jRate">Fills itself from the rate card.</span></label>':'')+
+    '<label class="f"><span class="lbl">Challan no. <span style="color:var(--ink-3)">(optional)</span></span><input type="text" id="j_challan"></label>'+
+    '<label class="f"><span class="lbl">Date &amp; time</span><input type="datetime-local" id="j_ts" value="'+localInput(new Date())+'"></label>'+
+    '<label class="f"><span class="lbl">Note <span style="color:var(--ink-3)">(optional)</span></span><input type="text" id="j_note"></label>'+
+  '</div><div id="jlive"></div>'+
+  '<div class="row" style="margin-top:16px"><button type="submit" class="btn">'+(dir==='sending'?'Save outward entry':'Save inward entry')+'</button>'+
+  '<label class="row" style="gap:6px;font-size:.86rem;color:var(--ink-2)"><input type="checkbox" id="j_force" style="width:auto"> Force (ignore balance checks)</label></div>'+
+  '</form></div>'+
+  (person
+    ? '<div class="card"><h2>'+esc(person)+' is holding</h2>'+
+      (lines.length
+        ? '<table><thead><tr><th>Item</th><th class="n">Sent</th><th class="n">Returned</th><th class="n">Pending</th><th class="n">Days</th><th></th></tr></thead><tbody>'+
+          lines.map(l=>'<tr><td class="code">'+esc(l.c)+'</td><td class="n">'+fmt(l.sent)+'</td><td class="n">'+fmt(l.rec)+'</td>'+
+            '<td class="n"><b'+(l.pend<0?' style="color:var(--bad)"':'')+'>'+fmt(l.pend)+'</b></td><td class="n">'+daysSince(l.last)+'</td>'+
+            '<td style="text-align:right">'+(l.pend>0?'<button class="link" data-fill="'+esc(l.c)+'|'+l.pend+'">receive this</button>':'')+'</td></tr>').join('')+
+          '</tbody></table><div class="row" style="margin-top:12px"><button class="btn alt sm" data-stmt="'+esc(person)+'">Open statement</button></div>'
+        : '<p class="sub" style="margin:0">Nothing pending. Everything sent to '+esc(person)+' has come back.</p>')+
+      '</div>'
+    : '')+
+  jobOpenCard();
+}
+function jobOpenCard(){
+  const lines=jobLines().filter(l=>l.pend!==0).slice(0,12);
+  if(!lines.length) return '<div class="card"><h2>Outstanding</h2><p class="sub" style="margin:0">Nothing is out at job work right now.</p></div>';
+  return '<div class="card"><h2>Oldest outstanding</h2><table><thead><tr><th>Name</th><th>Item</th><th class="n">Pending</th><th class="n">Days</th></tr></thead><tbody>'+
+    lines.sort((a,b)=>daysSince(b.last)-daysSince(a.last)).map(l=>
+      '<tr><td><button class="link" data-stmt="'+esc(l.w)+'">'+esc(l.w)+'</button></td><td class="code">'+esc(l.c)+'</td>'+
+      '<td class="n"><b>'+fmt(l.pend)+'</b></td><td class="n"'+(daysSince(l.last)>21?' style="color:var(--bad)"':'')+'>'+daysSince(l.last)+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function readJob(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:'';};
+  return { stage:(ui.jobDir==='receiving')?'receiving':'sending',
+           item:code(g('j_item')), worker:norm(g('j_worker')), qty:num(g('j_qty')), qty2:0,
+           rejected:num(g('j_rej')), rate:num(g('j_rate')),
+           challan:norm(g('j_challan')), note:norm(g('j_note')),
+           ts:new Date(g('j_ts')||Date.now()).toISOString() };
+}
+function fillRate(){
+  const el=document.getElementById('j_rate'); if(!el) return;
+  const v=readJob(); const saved=DB.rates[rateKey(v.worker,v.item)];
+  const hint=document.getElementById('jRate');
+  if(saved!=null && !el.dataset.touched){ el.value=saved; }
+  if(hint) hint.textContent = saved!=null
+    ? 'Agreed rate on file: \u20b9'+fmt(saved)+' per piece. Change it here only if the rate has actually changed.'
+    : (v.worker&&v.item ? 'No rate on file yet for '+v.worker+' on '+v.item+'. What you type will be saved as the agreed rate.' : 'Fills itself from the rate card.');
+}
+function jobLive(){
+  const v=readJob();
+  const who=document.getElementById('jWho'), itm=document.getElementById('jItem'), box=document.getElementById('jlive');
+  if(who){
+    let p=0; if(S.vendors[v.worker]) for(const c in S.vendors[v.worker]) p+=S.vendors[v.worker][c].sent-S.vendors[v.worker][c].received;
+    const due=S.money[v.worker]?S.money[v.worker].balance:0;
+    who.textContent = v.worker ? ('Holding '+fmt(p)+' pcs'+(due?' \u00b7 \u20b9'+fmt(due)+' unpaid':'')) : '';
+  }
+  if(itm){
+    const it=S.items[v.item];
+    const pend=(S.vendors[v.worker]&&S.vendors[v.worker][v.item])?S.vendors[v.worker][v.item].sent-S.vendors[v.worker][v.item].received:0;
+    itm.textContent = !v.item ? '' : it
+      ? 'In factory '+fmt(it.inFactory)+' \u00b7 with this person '+fmt(pend)
+      : 'New item code \u2014 will be created on save';
+  }
+  if(!box) return;
+  const payable=Math.max(0,v.qty-v.rejected)*v.rate;
+  if(!v.item||!v.qty){ box.innerHTML=''; return; }
+  const r=validate(v);
+  if(v.stage==='receiving'&&payable) r.warns=r.warns.concat([]);
+  showChecks(box,r);
+  if(v.stage==='receiving'&&payable)
+    box.innerHTML += '<div class="msg info">This entry adds <b>\u20b9'+fmt(payable)+'</b> to '+esc(v.worker||'his')+' account \u2014 '+fmt(Math.max(0,v.qty-v.rejected))+' payable pcs \u00d7 \u20b9'+fmt(v.rate)+'.</div>';
+}
+function afterJob(){
+  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{ui.jobDir=b.dataset.dir;render();});
+  bindCombo('j_worker', vendorOptions, val=>{ ui.jobPerson=norm(val); fillRate(); jobLive(); });
+  bindCombo('j_item', itemOptions, ()=>{ fillRate(); jobLive(); });
+  const rt=document.getElementById('j_rate'); if(rt) rt.addEventListener('input',()=>{rt.dataset.touched='1';jobLive();});
+  ['j_qty','j_rej'].forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener('input',jobLive);});
+  document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{
+    const parts=b.dataset.fill.split('|');
+    ui.jobDir='receiving'; render();
+    document.getElementById('j_item').value=parts[0]; document.getElementById('j_qty').value=parts[1];
+    fillRate(); jobLive(); document.getElementById('j_qty').focus();
+  });
+  document.querySelectorAll('[data-stmt]').forEach(b=>b.onclick=()=>statement(b.dataset.stmt));
+  const w=document.getElementById('j_worker'); if(w && !w.value) w.focus();
+  fillRate(); jobLive();
+  document.getElementById('jf').onsubmit=e=>{
+    e.preventDefault();
+    const v=readJob(), force=document.getElementById('j_force').checked;
+    const r=validate(v);
+    if(v.stage==='receiving'&&v.rejected>v.qty) r.errs.push('Rejected pieces cannot be more than the pieces returned.');
+    if(r.errs.length&&!force){ jobLive(); toast(r.errs[0],'bad',6000); return; }
+    if(r.warns.length&&!force&&!confirm(r.warns.join('\n\n')+'\n\nSave anyway?')) return;
+    if(v.stage==='receiving'&&v.rate>0){
+      const k=rateKey(v.worker,v.item), old=DB.rates[k];
+      if(old==null||old!==v.rate){ DB.rates[k]=v.rate; if(old!=null) toast('Rate card updated for '+v.worker+' on '+v.item+': \u20b9'+fmt(old)+' \u2192 \u20b9'+fmt(v.rate),'warn',7000); }
+    }
+    addEvent({ts:v.ts, stage:v.stage, item:v.item, worker:v.worker, qty:v.qty, qty2:0,
+              challan:v.challan, rate:v.stage==='receiving'?v.rate:0, rejected:v.stage==='receiving'?v.rejected:0,
+              checkQty:'', rack:'', note:v.note, forced:force||undefined});
+    ui.lastItem=v.item; ui.jobPerson=v.worker;
+    toast((v.stage==='sending'?'Sent to ':'Received from ')+v.worker+' \u00b7 '+v.item+' \u00b7 '+fmt(v.qty)+' pcs.');
+    render();
+  };
+}
+
+/* ---- 12b. Ledger + month-end settlement ---- */
+function vLedger(){
+  const mk = ui.ledgerMonth || thisMonth();
+  const names = jobNames();
+  const rows = names.map(w=>{
+    const lines=jobLines(w);
+    const acct=S.money[w]||{charges:0,paid:0,balance:0,months:{}};
+    const m=acct.months[mk]||{charges:0,paid:0,sent:0,received:0};
+    let pend=0, last=null, open=0;
+    lines.forEach(l=>{ pend+=l.pend; if(l.pend!==0) open++; if(!last||l.last>last) last=l.last; });
+    let before={charges:0,paid:0};
+    for(const k in acct.months){ if(k<mk){ before.charges+=acct.months[k].charges; before.paid+=acct.months[k].paid; } }
+    return {w, pend, open, last, opening:before.charges-before.paid,
+            charges:m.charges, paid:m.paid, sent:m.sent, received:m.received,
+            closing:(before.charges-before.paid)+m.charges-m.paid, due:acct.balance};
+  }).sort((a,b)=>b.closing-a.closing || b.pend-a.pend);
+  const T=k=>rows.reduce((a,r)=>a+r[k],0);
+  return '<h1>Job work ledger</h1><p class="sub stripe">One account per outsourced karigar. Pieces on one side, money on the other. Settle at month end by opening his statement, matching it against his own record, then recording what you paid.</p>'+
+  '<div class="filters"><label class="f"><span class="lbl">Settlement month</span><select id="lm">'+
+    allMonths().map(k=>'<option value="'+k+'" '+(k===mk?'selected':'')+'>'+monthLabel(k)+'</option>').join('')+'</select></label>'+
+    '<button class="btn sm" id="l_pay">Record a payment</button>'+
+    '<button class="btn alt sm" id="l_csv">Download this month</button></div>'+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    stat('Karigars with an account',names.length)+
+    stat('Pieces outstanding',fmt(rows.reduce((a,r)=>a+Math.max(r.pend,0),0)))+
+    stat('Charges this month','\u20b9'+fmt(T('charges')))+
+    stat('Unpaid, all time','\u20b9'+fmt(T('due')),T('due')>0?'bad':'')+
+  '</div>'+
+  '<div class="scroll"><table><thead><tr><th>Name</th><th class="n">Pcs pending</th><th class="n">Days</th>'+
+  '<th class="n">Opening due</th><th class="n">Charges</th><th class="n">Paid</th><th class="n">Closing due</th><th></th></tr></thead><tbody>'+
+  (rows.length? rows.map(r=>
+    '<tr><td><b>'+esc(r.w)+'</b></td>'+
+    '<td class="n"'+(r.pend<0?' style="color:var(--bad)"':(r.pend>0?' style="color:var(--warn)"':''))+'>'+fmt(r.pend)+'</td>'+
+    '<td class="n"'+(r.pend>0&&daysSince(r.last)>21?' style="color:var(--bad)"':'')+'>'+(r.pend>0?daysSince(r.last):'\u2014')+'</td>'+
+    '<td class="n">'+(r.opening?'\u20b9'+fmt(r.opening):'\u2014')+'</td>'+
+    '<td class="n">'+(r.charges?'\u20b9'+fmt(r.charges):'\u2014')+'</td>'+
+    '<td class="n">'+(r.paid?'\u20b9'+fmt(r.paid):'\u2014')+'</td>'+
+    '<td class="n"><b'+(r.closing>0?' style="color:var(--bad)"':'')+'>'+(r.closing?'\u20b9'+fmt(r.closing):'\u2014')+'</b></td>'+
+    '<td style="text-align:right;white-space:nowrap"><button class="link" data-stmt="'+esc(r.w)+'">statement</button> &nbsp;'+
+    '<button class="link" data-pay="'+esc(r.w)+'">pay</button></td></tr>').join('')
+   :'<tr><td colspan="8" style="padding:24px;color:var(--ink-3)">No job work accounts yet.</td></tr>')+
+  '</tbody></table></div>'+
+  '<p class="hint">Charges are counted only on pieces actually returned, minus anything you marked rejected, at the rate on that inward entry. Opening due is everything unsettled before '+monthLabel(mk)+'.</p>'+
+  rateCard();
+}
+function rateCard(){
+  const ks=Object.keys(DB.rates); if(!ks.length) return '';
+  return '<div class="card" style="margin-top:16px"><h2>Rate card</h2><p class="sub">The agreed rate used to fill inward entries. Editing here changes future entries only \u2014 past entries keep the rate they were saved with.</p>'+
+    '<table><thead><tr><th>Karigar</th><th>Item</th><th class="n">Rate</th><th></th></tr></thead><tbody>'+
+    ks.sort().map(k=>{ const p=k.split('\u0001');
+      return '<tr><td>'+esc(p[0])+'</td><td class="code">'+esc(p[1])+'</td><td class="n">\u20b9'+fmt(DB.rates[k])+'</td>'+
+      '<td style="text-align:right"><button class="link" data-rate="'+esc(k)+'">change</button></td></tr>'; }).join('')+
+    '</tbody></table></div>';
+}
+function afterLedger(){
+  const sel=document.getElementById('lm');
+  if(sel) sel.onchange=()=>{ ui.ledgerMonth=sel.value; render(); };
+  document.querySelectorAll('[data-stmt]').forEach(b=>b.onclick=()=>statement(b.dataset.stmt, ui.ledgerMonth||thisMonth()));
+  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>payModal(b.dataset.pay));
+  const pay=document.getElementById('l_pay'); if(pay) pay.onclick=()=>payModal('');
+  document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.rate, p=k.split('\u0001');
+    const v=prompt('Agreed rate per piece for '+p[0]+' on '+p[1]+':', DB.rates[k]);
+    if(v===null) return;
+    if(!(num(v)>0)) return toast('Rate must be a number above zero.','bad');
+    DB.rates[k]=num(v); touch(); render(); toast('Rate card updated.');
+  });
+  const csv=document.getElementById('l_csv'); if(csv) csv.onclick=()=>{
+    const mk=ui.ledgerMonth||thisMonth();
+    const out=[['Karigar','Pcs pending','Opening due','Charges '+monthLabel(mk),'Paid','Closing due']];
+    document.querySelectorAll('#view tbody tr').forEach(tr=>{
+      const c=[...tr.children].map(td=>td.textContent.trim());
+      if(c.length>=8) out.push([c[0],c[1],c[3],c[4],c[5],c[6]]);
+    });
+    download('job-work-ledger-'+mk+'.csv',toCSV(out),'text/csv');
+  };
+}
+function payModal(person){
+  modal('<h3>Record a payment</h3><p class="sub">Money leaving you, against a karigar\u2019s account. It does not touch any item balance.</p>'+
+    '<div class="fields">'+
+    '<label class="f"><span class="lbl">Paid to</span>'+combo('p_worker',person||'',[],'Karigar name')+'<span class="hint" id="pDue"></span></label>'+
+    '<label class="f"><span class="lbl">Amount</span><input type="number" id="p_amt" step="any" min="0" inputmode="decimal"></label>'+
+    '<label class="f"><span class="lbl">Paid by</span><select id="p_mode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>'+
+    '<label class="f"><span class="lbl">Reference <span style="color:var(--ink-3)">(optional)</span></span><input type="text" id="p_ref" placeholder="UTR, cheque no."></label>'+
+    '<label class="f"><span class="lbl">Date</span><input type="datetime-local" id="p_ts" value="'+localInput(new Date())+'"></label>'+
+    '<label class="f"><span class="lbl">Note <span style="color:var(--ink-3)">(optional)</span></span><input type="text" id="p_note"></label>'+
+    '</div><div class="row" style="margin-top:16px"><button class="btn" id="p_save">Save payment</button>'+
+    '<button class="btn alt" onclick="closeModal()">Cancel</button></div>');
+  const upd=()=>{ const w=norm(document.getElementById('p_worker').value);
+    const a=S.money[w]; const el=document.getElementById('pDue');
+    el.textContent = w ? (a&&a.balance ? 'Unpaid balance: \u20b9'+fmt(a.balance) : 'No unpaid balance on record') : ''; };
+  bindCombo('p_worker', ()=>jobNames().map(w=>({v:w,meta:S.money[w]&&S.money[w].balance?'\u20b9'+fmt(S.money[w].balance)+' due':''})), upd);
+  upd();
+  document.getElementById('p_save').onclick=()=>{
+    const g=id=>document.getElementById(id).value;
+    const w=norm(g('p_worker')), amt=num(g('p_amt'));
+    if(!w) return toast('Type who you paid.','bad');
+    if(!(amt>0)) return toast('Amount must be more than zero.','bad');
+    addEvent({ts:new Date(g('p_ts')).toISOString(), stage:'payment', item:'', worker:w,
+              qty:0, qty2:0, amount:amt, mode:g('p_mode'), challan:norm(g('p_ref')), note:norm(g('p_note'))});
+    closeModal(); render(); toast('\u20b9'+fmt(amt)+' paid to '+w+' recorded.');
+  };
+}
+
+/* ---- 12c. Statement ---- */
+function statement(person, mk){
+  const all=DB.ledger.filter(e=>!e.voided&&e.worker===person&&(JOB_STAGES.includes(e.stage)||e.stage==='payment'))
+                     .sort((a,b)=>a.ts.localeCompare(b.ts));
+  const scope = mk||'all';
+  let oPcs=0, oMoney=0;
+  const inMonth=[];
+  all.forEach(e=>{
+    const k=monthKey(e.ts);
+    const pcsOut=e.stage==='sending'?num(e.qty):0, pcsIn=e.stage==='receiving'?num(e.qty):0;
+    const chg=e.stage==='receiving'?Math.max(0,num(e.qty)-num(e.rejected))*num(e.rate):0;
+    const pay=e.stage==='payment'?num(e.amount):0;
+    if(scope!=='all' && k<scope){ oPcs+=pcsOut-pcsIn; oMoney+=chg-pay; }
+    else if(scope==='all'||k===scope) inMonth.push({e,pcsOut,pcsIn,chg,pay});
+  });
+  let bPcs=oPcs, bMoney=oMoney, tChg=0, tPay=0, tOut=0, tIn=0;
+  const rows=inMonth.map(r=>{
+    bPcs+=r.pcsOut-r.pcsIn; bMoney+=r.chg-r.pay;
+    tChg+=r.chg; tPay+=r.pay; tOut+=r.pcsOut; tIn+=r.pcsIn;
+    return '<tr><td style="white-space:nowrap;font-size:.84rem">'+dOnly(r.e.ts)+'</td>'+
+      '<td>'+(r.e.stage==='payment'?'<span class="tag" style="background:var(--copper)">PAID</span> '+esc(r.e.mode||''):esc(r.e.challan||'\u2014'))+'</td>'+
+      '<td class="code">'+esc(r.e.item||'')+'</td>'+
+      '<td class="n">'+(r.pcsOut?fmt(r.pcsOut):'')+'</td><td class="n">'+(r.pcsIn?fmt(r.pcsIn):'')+
+        (num(r.e.rejected)?' <span style="color:var(--bad);font-size:.76rem">('+fmt(r.e.rejected)+' rej)</span>':'')+'</td>'+
+      '<td class="n">'+fmt(bPcs)+'</td>'+
+      '<td class="n">'+(r.chg?'\u20b9'+fmt(r.chg):'')+'</td><td class="n">'+(r.pay?'\u20b9'+fmt(r.pay):'')+'</td>'+
+      '<td class="n"><b>\u20b9'+fmt(bMoney)+'</b></td></tr>';
+  }).join('');
+  const head = scope==='all' ? 'Full account' : monthLabel(scope);
+  modal('<h3>'+esc(person)+'</h3><p class="sub">Job work statement \u00b7 '+head+' \u00b7 printed '+dOnly(new Date().toISOString())+'</p>'+
+    '<div class="grid g4" style="margin:0 0 16px">'+
+      stat('Pieces he holds',fmt(bPcs),bPcs<0?'bad':'')+
+      stat('Charges','\u20b9'+fmt(tChg))+
+      stat('Paid','\u20b9'+fmt(tPay))+
+      stat('Balance payable','\u20b9'+fmt(bMoney),bMoney>0?'bad':'ok')+
+    '</div>'+
+    (scope!=='all'&&(oPcs||oMoney)
+      ? '<div class="msg info">Brought forward from earlier months: <b>'+fmt(oPcs)+' pcs</b> with him and <b>\u20b9'+fmt(oMoney)+'</b> unpaid.</div>' : '')+
+    (inMonth.length
+      ? '<table><thead><tr><th>Date</th><th>Challan</th><th>Item</th><th class="n">Out</th><th class="n">In</th><th class="n">Pcs bal</th><th class="n">Charge</th><th class="n">Paid</th><th class="n">Due</th></tr></thead><tbody>'+rows+
+        '<tr style="background:var(--panel-2)"><td colspan="3"><b>Total</b></td><td class="n"><b>'+fmt(tOut)+'</b></td><td class="n"><b>'+fmt(tIn)+'</b></td>'+
+        '<td class="n"><b>'+fmt(bPcs)+'</b></td><td class="n"><b>\u20b9'+fmt(tChg)+'</b></td><td class="n"><b>\u20b9'+fmt(tPay)+'</b></td>'+
+        '<td class="n"><b>\u20b9'+fmt(bMoney)+'</b></td></tr></tbody></table>'
+      : '<p class="sub">No entries in this period.</p>')+
+    '<p class="hint">Signature of karigar: ______________________ &nbsp;&nbsp; Signature: ______________________</p>'+
+    '<div class="row noprint" style="margin-top:16px"><button class="btn" onclick="window.print()">Print statement</button>'+
+    '<button class="btn alt" data-scope="'+(scope==='all'?(mk||thisMonth()):'all')+'" id="s_scope">'+(scope==='all'?'Show one month':'Show full account')+'</button>'+
+    '<button class="btn alt" id="s_pay">Record payment</button>'+
+    '<span style="flex:1"></span><button class="btn alt" onclick="closeModal()">Close</button></div>');
+  document.getElementById('s_scope').onclick=()=>statement(person, scope==='all'?(ui.ledgerMonth||thisMonth()):null);
+  document.getElementById('s_pay').onclick=()=>payModal(person);
+}
+
+/* ---------- 13. VIEW: WORKER RECORD ---------- */
+const OWN_STAGES = FACTORY_STAGES.concat(['stockout']);
+function allWorkers(){
+  const s=new Set(DB.staff||[]);
+  for(const e of DB.ledger){ if(!e.voided&&e.worker&&OWN_STAGES.includes(e.stage)) s.add(e.worker); }
+  return [...s].sort((a,b)=>a.localeCompare(b));
+}
+function workerTotals(name, mk){
+  const t={cutting:0,prework:0,tested:0,packed:0,stockout:0,entries:0,last:null};
+  for(const e of DB.ledger){
+    if(e.voided||e.worker!==name||!OWN_STAGES.includes(e.stage)) continue;
+    if(mk&&mk!=='all'&&monthKey(e.ts)!==mk) continue;
+    t[e.stage]+=num(e.qty)+(e.stage==='packed'?num(e.qty2):0);
+    t.entries++; if(!t.last||e.ts>t.last) t.last=e.ts;
+  }
+  t.total=t.cutting+t.prework+t.tested+t.packed;
+  return t;
+}
+function vPeople(){
+  const mk=ui.filters.month||thisMonth();
+  const names=allWorkers();
+  const jn=jobNames();
+  const rows=names.map(n=>({n, t:workerTotals(n,mk), also:jn.indexOf(n)!==-1}));
+  const T=k=>rows.reduce((a,r)=>a+r.t[k],0);
+  const idle=rows.filter(r=>r.t.total===0).length;
+  return '<h1>Worker record</h1><p class="sub stripe">Every person who has ever done factory work, listed every month whether they worked or not. Outsourced karigars are not here \u2014 they are accounts, not workers, and live in the <button class="link" data-go="ledger">job work ledger</button>.</p>'+
+  '<div class="filters">'+
+    '<label class="f"><span class="lbl">Month</span><select id="mSel"><option value="all"'+(mk==='all'?' selected':'')+'>All time</option>'+
+      allMonths().map(k=>'<option value="'+k+'"'+(k===mk?' selected':'')+'>'+monthLabel(k)+'</option>').join('')+'</select></label>'+
+    '<button class="btn sm" id="addStaff">Add a worker</button>'+
+    '<button class="btn alt sm" id="csvPeople">Download as CSV</button>'+
+    '<button class="btn alt sm" onclick="window.print()">Print</button>'+
+  '</div>'+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    stat('Workers on record',names.length)+
+    stat('Pieces done',fmt(T('total')))+
+    stat('No work this period',idle,idle?'bad':'')+
+    stat('Packed',fmt(T('packed')))+
+  '</div>'+
+  '<div class="scroll"><table><thead><tr><th>Worker</th><th class="n">Cutting</th><th class="n">Prework</th><th class="n">Tested</th>'+
+  '<th class="n">Packed</th><th class="n">Total</th><th class="n">Entries</th><th>Last worked</th><th></th></tr></thead><tbody>'+
+  (rows.length? rows.map(r=>
+    '<tr'+(r.t.total===0?' style="background:#FBF2E3"':'')+'>'+
+    '<td><b>'+esc(r.n)+'</b>'+(r.also?' <span class="tag" style="background:var(--w-snd)">also job work</span>':'')+'</td>'+
+    '<td class="n">'+fmt(r.t.cutting)+'</td><td class="n">'+fmt(r.t.prework)+'</td><td class="n">'+fmt(r.t.tested)+'</td>'+
+    '<td class="n">'+fmt(r.t.packed)+'</td><td class="n"><b>'+fmt(r.t.total)+'</b></td>'+
+    '<td class="n">'+r.t.entries+'</td>'+
+    '<td style="color:var(--ink-3);font-size:.82rem">'+(r.t.last?dOnly(r.t.last):'\u2014')+'</td>'+
+    '<td style="text-align:right"><button class="link" data-wrec="'+esc(r.n)+'">full record</button></td></tr>').join('')+
+    '<tr style="background:var(--panel-2)"><td><b>All workers</b></td><td class="n"><b>'+fmt(T('cutting'))+'</b></td>'+
+    '<td class="n"><b>'+fmt(T('prework'))+'</b></td><td class="n"><b>'+fmt(T('tested'))+'</b></td>'+
+    '<td class="n"><b>'+fmt(T('packed'))+'</b></td><td class="n"><b>'+fmt(T('total'))+'</b></td><td colspan="3"></td></tr>'
+   :'<tr><td colspan="9" style="padding:24px;color:var(--ink-3)">No workers yet. Log some factory work, or add a name with the button above.</td></tr>')+
+  '</tbody></table></div>'+
+  '<p class="hint">Rows shaded amber did no factory work in this period. They stay on the list so nobody quietly disappears from your records.</p>';
+}
+function afterPeople(){
+  const sel=document.getElementById('mSel');
+  if(sel) sel.onchange=()=>{ ui.filters.month=sel.value; render(); };
+  const add=document.getElementById('addStaff');
+  if(add) add.onclick=()=>{
+    const n=norm(prompt('Worker name')||'');
+    if(!n) return;
+    DB.staff=DB.staff||[];
+    if(DB.staff.indexOf(n)!==-1||allWorkers().indexOf(n)!==-1) return toast(n+' is already on the list.','warn');
+    DB.staff.push(n); touch(); render(); toast(n+' added to the worker list.');
+  };
+  document.querySelectorAll('[data-wrec]').forEach(b=>b.onclick=()=>workerRecord(b.dataset.wrec));
+  const csv=document.getElementById('csvPeople');
+  if(csv) csv.onclick=()=>{
+    const mk=ui.filters.month||thisMonth();
+    const out=[['Worker','Cutting','Prework','Tested','Packed','Total','Entries','Last worked']];
+    allWorkers().forEach(n=>{ const t=workerTotals(n,mk);
+      out.push([n,t.cutting,t.prework,t.tested,t.packed,t.total,t.entries,t.last?dOnly(t.last):'']); });
+    download('worker-record-'+(mk==='all'?'all-time':mk)+'.csv',toCSV(out),'text/csv');
+  };
+}
+function workerRecord(name){
+  const evs=DB.ledger.filter(e=>e.worker===name).sort((a,b)=>b.ts.localeCompare(a.ts));
+  const months={};
+  evs.forEach(e=>{ if(e.voided||!OWN_STAGES.includes(e.stage)) return;
+    const k=monthKey(e.ts); months[k]=(months[k]||0)+num(e.qty)+(e.stage==='packed'?num(e.qty2):0); });
+  const all=workerTotals(name,'all');
+  const isJob=jobNames().indexOf(name)!==-1;
+  modal('<h3>'+esc(name)+'</h3><p class="sub">Complete record \u00b7 '+evs.length+' entries'+(isJob?' \u00b7 also has a job work account':'')+'</p>'+
+    '<div class="grid g4" style="margin:0 0 16px">'+
+      stat('Cutting',fmt(all.cutting))+stat('Prework',fmt(all.prework))+
+      stat('Tested',fmt(all.tested))+stat('Packed',fmt(all.packed))+
+    '</div>'+
+    (Object.keys(months).length? '<h2>Month by month</h2><table><tbody>'+
+      Object.keys(months).sort().reverse().map(k=>'<tr><td>'+monthLabel(k)+'</td><td class="n"><b>'+fmt(months[k])+'</b> pcs</td></tr>').join('')+
+      '</tbody></table>':'')+
+    '<h2 style="margin-top:16px">Every entry</h2><ul class="tl">'+
+    (evs.length? evs.slice(0,300).map(e=>
+      '<li'+(e.voided?' style="opacity:.45;text-decoration:line-through"':'')+'><span class="when">'+dt(e.ts)+'</span>'+
+      '<span>'+tag(e.stage)+' <b>'+(e.stage==='payment'?'\u20b9'+fmt(e.amount):fmt(num(e.qty)+num(e.qty2)))+'</b>'+
+      (e.item?' \u00b7 '+esc(e.item):'')+(e.note?' <span style="color:var(--ink-3)">\u2014 '+esc(e.note)+'</span>':'')+'</span></li>').join('')
+     :'<li>No entries.</li>')+'</ul>'+
+    (isJob?'<div class="msg info">This name also appears as an outsourced karigar. <button class="link" data-stmt2="'+esc(name)+'">Open the job work statement</button></div>':'')+
+    '<div class="row noprint" style="margin-top:16px"><button class="btn" onclick="window.print()">Print record</button>'+
+    '<button class="btn alt" onclick="closeModal()">Close</button></div>');
+  const b=document.querySelector('[data-stmt2]'); if(b) b.onclick=()=>statement(name, null);
+}
+
+/* ---------- 14. VIEW: RECORDS (edit / fix) ---------- */
+function vRecords(){
+  const f=ui.filters;
+  let rows=DB.ledger.slice().reverse();
+  if(f.stage&&f.stage!=='all') rows=rows.filter(e=>e.stage===f.stage);
+  if(f.q){ const q=f.q.toLowerCase();
+    rows=rows.filter(e=>(e.item+' '+e.worker+' '+(e.note||'')).toLowerCase().includes(q)); }
+  const shown=rows.slice(0,400);
+  return '<h1>Records &amp; corrections</h1><p class="sub">This is the only place data actually lives. Fix a number here and every screen in the app corrects itself.</p>'+
+  '<div class="filters">'+
+    '<label class="f"><span class="lbl">Search</span><input type="text" id="rq" value="'+esc(f.q||'')+'" placeholder="Item, name or note"></label>'+
+    '<label class="f"><span class="lbl">Stage</span><select id="rs"><option value="all">All stages</option>'+
+      ORDER.concat(['payment']).map(k=>'<option value="'+k+'" '+(f.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
+    '<button class="btn alt sm" id="csvLedger">Download all as CSV</button>'+
+    '<button class="btn alt sm" id="openSearch">Open full search</button>'+
+  '</div>'+
+  '<p class="sub">'+rows.length+' entries'+(rows.length>400?' — showing newest 400':'')+'.</p>'+
+  '<div class="scroll"><table><thead><tr><th>When</th><th>Stage</th><th>Item</th><th>Person</th><th class="n">Qty</th><th>Note</th><th></th></tr></thead><tbody>'+
+  (shown.length? shown.map(e=>
+    '<tr class="'+(e.voided?'void':'')+'">'+
+    '<td style="white-space:nowrap;font-size:.84rem">'+dt(e.ts)+(e.editedAt?' <span title="edited" style="color:var(--copper)">•</span>':'')+'</td>'+
+    '<td>'+tag(e.stage)+'</td><td class="code">'+esc(e.item)+'</td><td>'+esc(e.worker||'—')+'</td>'+
+    '<td class="n">'+(e.stage==='payment'
+        ? '\u20b9'+fmt(e.amount)
+        : fmt(num(e.qty)+num(e.qty2))+(num(e.qty2)?' <span style="color:var(--ink-3);font-size:.78rem">('+fmt(e.qty)+'+'+fmt(e.qty2)+')</span>':'')
+        +(num(e.rejected)?' <span style="color:var(--bad);font-size:.76rem">'+fmt(e.rejected)+' rej</span>':''))+'</td>'+
+    '<td style="color:var(--ink-2);font-size:.84rem">'+(e.challan?'<b>#'+esc(e.challan)+'</b> ':'')+esc(e.note||'')+(e.forced?' <span class="tag" style="background:var(--warn)">forced</span>':'')+'</td>'+
+    '<td style="text-align:right;white-space:nowrap"><button class="link" data-edit="'+e.id+'">edit</button> &nbsp;'+
+    '<button class="link" data-void="'+e.id+'">'+(e.voided?'restore':'cancel')+'</button>'+
+    (e.voided?' &nbsp;<button class="link" data-del="'+e.id+'" style="color:var(--bad)">delete</button>':'')+
+    '</td></tr>').join('')
+   :'<tr><td colspan="7" style="padding:24px;color:var(--ink-3)">No entries match.</td></tr>')+
+  '</tbody></table></div>';
+}
+function afterRecords(){
+  const q=document.getElementById('rq'), s=document.getElementById('rs');
+  q.oninput=()=>{ ui.filters.q=q.value; const p=q.selectionStart; render();
+    const n=document.getElementById('rq'); n.focus(); n.setSelectionRange(p,p); };
+  s.onchange=()=>{ ui.filters.stage=s.value; render(); };
+  document.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>toggleVoid(b.dataset.void));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCard(b.dataset.edit));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Delete this cancelled entry for good?'+(sbOn()?'\n\nIt will be removed from Supabase too.':''))) return;
+    deleteEvent(b.dataset.del); render(); toast('Entry deleted.');
+  });
+  document.getElementById('csvLedger').onclick=exportLedgerCSV;
+  const os=document.getElementById('openSearch'); if(os) os.onclick=()=>searchModal(ui.filters.q||'');
+}
+function editCard(id){
+  const e=DB.ledger.find(x=>x.id===id); if(!e) return;
+  modal('<h3>Edit entry</h3><p class="sub">Changing this rewrites every total that depends on it.</p>'+
+    '<div class="fields">'+
+    '<label class="f"><span class="lbl">Stage</span><select id="e_stage">'+ORDER.concat(['payment']).map(k=>'<option value="'+k+'" '+(e.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
+    '<label class="f"><span class="lbl">Item code</span><input type="text" id="e_item" value="'+esc(e.item)+'"></label>'+
+    '<label class="f"><span class="lbl">Person</span><input type="text" id="e_worker" value="'+esc(e.worker||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Quantity</span><input type="number" step="any" id="e_qty" value="'+esc(e.qty)+'"></label>'+
+    '<label class="f"><span class="lbl">Straight to order</span><input type="number" step="any" id="e_qty2" value="'+esc(num(e.qty2))+'"></label>'+
+    '<label class="f"><span class="lbl">Rack</span><input type="text" id="e_rack" value="'+esc(e.rack||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Challan no.</span><input type="text" id="e_challan" value="'+esc(e.challan||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Rate per piece</span><input type="number" step="any" id="e_rate" value="'+esc(num(e.rate)||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Rejected qty</span><input type="number" step="any" id="e_rej" value="'+esc(num(e.rejected)||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Payment amount</span><input type="number" step="any" id="e_amt" value="'+esc(num(e.amount)||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Date &amp; time</span><input type="datetime-local" id="e_ts" value="'+localInput(new Date(e.ts))+'"></label>'+
+    '<label class="f"><span class="lbl">Note</span><input type="text" id="e_note" value="'+esc(e.note||'')+'"></label>'+
+    '</div>'+
+    (e.history&&e.history.length?'<p class="hint">Edited '+e.history.length+' time(s) before. Original values are kept inside the file.</p>':'')+
+    '<div class="row" style="margin-top:16px"><button class="btn" id="e_save">Save changes</button>'+
+    '<button class="btn alt" id="e_void">'+(e.voided?'Restore this entry':'Cancel this entry')+'</button>'+
+    '<button class="btn alt" id="e_cancel">Close</button>'+
+    '<span style="flex:1"></span><button class="btn danger sm" id="e_del">Delete for good</button></div>'+
+    '<p class="hint"><b>Cancel</b> keeps the entry visible with a line through it and removes it from every total \u2014 use this for a wrong entry. '+
+    '<b>Delete for good</b> erases it completely, here and'+(sbOn()?' in Supabase':'')+', leaving no record that it ever existed.</p>');
+  document.getElementById('e_cancel').onclick=closeModal;
+  document.getElementById('e_void').onclick=()=>{ toggleVoid(id); closeModal(); };
+  document.getElementById('e_del').onclick=()=>{
+    if(!confirm('Delete this entry for good?'+(sbOn()?'\n\nIt will be removed from Supabase too, on this device and every other one.':'')+
+                '\n\nCancelling it instead keeps the history and still corrects every total.')) return;
+    deleteEvent(id); closeModal(); render();
+    toast('Entry deleted'+(cloudPrimary()?' \u2014 removing it from Supabase now.':'.'));
+  };
+  document.getElementById('e_save').onclick=()=>{
+    const g=id2=>document.getElementById(id2).value;
+    editEvent(id,{stage:g('e_stage'), item:code(g('e_item')), worker:norm(g('e_worker')),
+      qty:num(g('e_qty')), qty2:num(g('e_qty2')), rack:norm(g('e_rack')),
+      challan:norm(g('e_challan')), rate:num(g('e_rate')),
+      rejected:num(g('e_rej')), amount:num(g('e_amt')),
+      note:norm(g('e_note')), ts:new Date(g('e_ts')).toISOString()});
+    closeModal(); render(); toast('Entry updated. All totals rebuilt.');
+  };
+}
+function itemCard(c){
+  const it=S.items[c];
+  if(!it){ toast('No entries yet for '+c,'warn'); return; }
+  const evs=DB.ledger.filter(e=>e.item===c).sort((a,b)=>b.ts.localeCompare(a.ts));
+  const done=it.cut>0?Math.min(100,Math.round(it.packedTotal/it.cut*100)):0;
+
+  const byWorker={};
+  evs.forEach(e=>{ if(e.voided||!e.worker||!OWN_STAGES.includes(e.stage)) return;
+    const r=byWorker[e.worker]||(byWorker[e.worker]={});
+    r[e.stage]=(r[e.stage]||0)+num(e.qty)+(e.stage==='packed'?num(e.qty2):0); });
+
+  const byKarigar={};
+  evs.forEach(e=>{ if(e.voided||!JOB_STAGES.includes(e.stage)) return;
+    const r=byKarigar[e.worker]||(byKarigar[e.worker]={sent:0,rec:0,last:null});
+    if(e.stage==='sending') r.sent+=num(e.qty); else r.rec+=num(e.qty);
+    if(!r.last||e.ts>r.last) r.last=e.ts; });
+
+  modal('<h3>'+esc(c)+'</h3><p class="sub">'+(it.active?'Live job':'Closed')+' \u00b7 opened '+dOnly(it.first)+
+      ' \u00b7 last moved '+dOnly(it.last)+' \u00b7 '+it.events+' entries \u00b7 '+done+'% packed</p>'+
+    rail(it)+'<div class="railkey">'+ORDER.map(k=>'<b>'+STAGES[k].short+'</b>').join('')+'</div>'+
+
+    '<h2 style="margin-top:18px">Where it stands</h2>'+
+    '<div class="kv">'+
+      '<div><b>In factory</b><span'+(it.inFactory<0?' class="bad"':'')+'>'+fmt(it.inFactory)+'</span></div>'+
+      '<div><b>At job work</b><span'+(it.withVendor<0?' class="bad"':'')+'>'+fmt(it.withVendor)+'</span></div>'+
+      '<div><b>On rack</b><span'+(it.stockBal<0?' class="bad"':'')+'>'+fmt(it.stockBal)+'</span></div>'+
+      '<div><b>Total still open</b><span'+(it.floorWip<0?' class="bad"':'')+'>'+fmt(it.floorWip)+'</span></div>'+
+      '<div><b>Rack no.</b><span>'+esc(it.rack||'\u2014')+'</span></div>'+
+    '</div>'+
+
+    '<h2>Quantities by stage</h2>'+
+    '<div class="kv">'+
+      '<div><b>Cut</b><span>'+fmt(it.cut)+'</span></div>'+
+      '<div><b>Prework</b><span>'+fmt(it.prework)+'</span></div>'+
+      '<div><b>Sent out</b><span>'+fmt(it.sent)+'</span></div>'+
+      '<div><b>Returned</b><span>'+fmt(it.received)+'</span></div>'+
+      '<div><b>Tested</b><span>'+fmt(it.tested)+'</span></div>'+
+      '<div><b>Packed to rack</b><span>'+fmt(it.stored)+'</span></div>'+
+      '<div><b>Straight to order</b><span>'+fmt(it.toOrder)+'</span></div>'+
+      '<div><b>Issued from rack</b><span>'+fmt(it.stockOut)+'</span></div>'+
+    '</div>'+
+
+    (Object.keys(byWorker).length
+      ? '<h2>Who worked on it</h2><table><thead><tr><th>Worker</th><th class="n">Cutting</th><th class="n">Prework</th><th class="n">Tested</th><th class="n">Packed</th></tr></thead><tbody>'+
+        Object.keys(byWorker).sort().map(w=>{ const r=byWorker[w];
+          return '<tr><td><button class="link" data-wrec2="'+esc(w)+'">'+esc(w)+'</button></td>'+
+            '<td class="n">'+fmt(r.cutting||0)+'</td><td class="n">'+fmt(r.prework||0)+'</td>'+
+            '<td class="n">'+fmt(r.tested||0)+'</td><td class="n">'+fmt(r.packed||0)+'</td></tr>'; }).join('')+
+        '</tbody></table>' : '')+
+
+    (Object.keys(byKarigar).length
+      ? '<h2 style="margin-top:16px">Job work on it</h2><table><thead><tr><th>Karigar</th><th class="n">Sent</th><th class="n">Returned</th><th class="n">Pending</th><th class="n">Days</th><th></th></tr></thead><tbody>'+
+        Object.keys(byKarigar).sort().map(w=>{ const r=byKarigar[w], pend=r.sent-r.rec;
+          return '<tr><td>'+esc(w)+'</td><td class="n">'+fmt(r.sent)+'</td><td class="n">'+fmt(r.rec)+'</td>'+
+            '<td class="n"><b'+(pend<0?' style="color:var(--bad)"':(pend>0?' style="color:var(--warn)"':''))+'>'+fmt(pend)+'</b></td>'+
+            '<td class="n">'+(pend>0?daysSince(r.last):'\u2014')+'</td>'+
+            '<td style="text-align:right"><button class="link" data-stmt3="'+esc(w)+'">statement</button></td></tr>'; }).join('')+
+        '</tbody></table>' : '')+
+
+    '<h2 style="margin-top:16px">Every entry</h2><ul class="tl">'+
+    evs.slice(0,300).map(e=>
+      '<li'+(e.voided?' style="opacity:.45;text-decoration:line-through"':'')+'><span class="when">'+dt(e.ts)+'</span>'+
+      '<span>'+tag(e.stage)+' <b>'+fmt(num(e.qty)+num(e.qty2))+'</b> \u00b7 '+esc(e.worker||'\u2014')+
+      (e.challan?' <span style="color:var(--ink-3)">#'+esc(e.challan)+'</span>':'')+
+      (e.note?' <span style="color:var(--ink-3)">\u2014 '+esc(e.note)+'</span>':'')+'</span></li>').join('')+'</ul>'+
+
+    '<div class="row noprint" style="margin-top:16px">'+
+      '<button class="btn" onclick="window.print()">Print</button>'+
+      '<button class="btn alt" data-logthis="'+esc(c)+'">Log work on this item</button>'+
+      '<span style="flex:1"></span><button class="btn alt" onclick="closeModal()">Close</button></div>');
+
+  document.querySelectorAll('[data-wrec2]').forEach(b=>b.onclick=()=>workerRecord(b.dataset.wrec2));
+  document.querySelectorAll('[data-stmt3]').forEach(b=>b.onclick=()=>statement(b.dataset.stmt3,null));
+  const lg=document.querySelector('[data-logthis]');
+  if(lg) lg.onclick=()=>{ ui.lastItem=c; closeModal(); go('log'); };
+}
+
+/* ---------- 14b. GLOBAL SEARCH ---------- */
+function searchAll(q){
+  q=norm(q).toLowerCase();
+  const out=[];
+  if(!q) return out;
+  const hit=(s)=>(s||'').toString().toLowerCase().indexOf(q)!==-1;
+
+  itemList().forEach(i=>{ if(!hit(i.code)) return;
+    out.push({grp:'Items', nm:i.code, go:'open item',
+      ds:(i.active?'Live':'Closed')+' \u00b7 in factory '+fmt(i.inFactory)+' \u00b7 at job work '+fmt(i.withVendor)+' \u00b7 rack '+fmt(i.stockBal),
+      act:()=>itemCard(i.code)}); });
+
+  allWorkers().forEach(w=>{ if(!hit(w)) return;
+    const t=workerTotals(w,'all');
+    out.push({grp:'Workers', nm:w, go:'full record',
+      ds:fmt(t.total)+' pcs all time \u00b7 '+t.entries+' entries \u00b7 last '+(t.last?dOnly(t.last):'never'),
+      act:()=>workerRecord(w)}); });
+
+  jobNames().forEach(w=>{ if(!hit(w)) return;
+    const a=S.money[w]||{balance:0};
+    let pend=0; jobLines(w).forEach(l=>pend+=l.pend);
+    out.push({grp:'Karigars', nm:w, go:'statement',
+      ds:'holding '+fmt(pend)+' pcs'+(a.balance?' \u00b7 \u20b9'+fmt(a.balance)+' unpaid':' \u00b7 nothing unpaid'),
+      act:()=>statement(w,null)}); });
+
+  const seen={};
+  DB.ledger.slice().reverse().forEach(e=>{
+    if(!hit(e.challan)&&!hit(e.note)&&!hit(e.rack)) return;
+    const k=e.id; if(seen[k]) return; seen[k]=1;
+    if(out.filter(o=>o.grp==='Entries').length>=15) return;
+    out.push({grp:'Entries', nm:(e.challan?'#'+e.challan:(e.rack?'Rack '+e.rack:dOnly(e.ts))), go:'open item',
+      ds:STAGES[e.stage].label+' \u00b7 '+(e.item||'\u2014')+' \u00b7 '+(e.worker||'')+(e.note?' \u00b7 '+e.note:''),
+      act:()=>{ if(e.item) itemCard(e.item); else { ui.filters.q=e.challan||e.note; go('records'); } }});
+  });
+  return out;
+}
+function searchModal(seed){
+  modal('<h3>Search</h3><p class="sub">Item code, worker, karigar, challan number, rack or note. Enter opens the top result.</p>'+
+    '<input type="text" id="sq" autocomplete="off" spellcheck="false" placeholder="Start typing\u2026" value="'+esc(seed||'')+'">'+
+    '<div class="sres" id="sres"></div>'+
+    '<div class="row noprint" style="margin-top:14px"><button class="btn alt" onclick="closeModal()">Close</button>'+
+    '<span class="hint" style="margin-left:auto">\u2191\u2193 to move \u00b7 Enter to open \u00b7 Esc to close</span></div>');
+  const inp=document.getElementById('sq'), box=document.getElementById('sres');
+  let hits=[], hi=0;
+  function draw(){
+    hits=searchAll(inp.value);
+    if(!inp.value.trim()){ box.innerHTML='<p class="sub" style="padding:14px 4px">Type at least one character.</p>'; return; }
+    if(!hits.length){ box.innerHTML='<p class="sub" style="padding:14px 4px">Nothing matches \u201c'+esc(inp.value)+'\u201d.</p>'; return; }
+    if(hi>=hits.length) hi=hits.length-1;
+    let html='', grp='';
+    hits.forEach((r,n)=>{
+      if(r.grp!==grp){ grp=r.grp; html+='<div class="grp">'+grp+'</div>'; }
+      html+='<div class="hit'+(n===hi?' hi':'')+'" data-n="'+n+'"><span class="nm">'+esc(r.nm)+'</span>'+
+            '<span class="ds">'+esc(r.ds)+'</span><span class="go">'+esc(r.go)+' \u2192</span></div>';
+    });
+    box.innerHTML=html;
+    const el=box.querySelector('.hit.hi'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+  }
+  function fire(n){ const r=hits[n]; if(!r) return; closeModal(); setTimeout(r.act,0); }
+  inp.addEventListener('input',()=>{hi=0;draw();});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,hits.length-1);draw();}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);draw();}
+    else if(e.key==='Enter'){e.preventDefault();fire(hi);}
+  });
+  box.addEventListener('mousedown',e=>{
+    const r=e.target.closest('.hit'); if(!r) return; e.preventDefault(); fire(+r.dataset.n);
+  });
+  draw(); inp.focus(); inp.select();
+}
+
+/* ---------- 15. VIEW: DATA ---------- */
+function vData(){
+  const snaps=(()=>{try{return JSON.parse(localStorage.getItem(LS_SNAP)||'[]')}catch(e){return[]}})();
+  if(cloudPrimary()){
+    return '<h1>Backup &amp; data</h1><p class="sub stripe">Supabase holds your records. This screen is only for import, export and repairs.</p>'+
+    '<div class="card"><h2>Where your data is</h2>'+
+     '<div class="msg info"><b>Supabase is the record.</b> '+DB.ledger.length+' entries, last sent up '+(DB.sync.lastPush?dt(DB.sync.lastPush):'never')+
+     '. This computer keeps a working copy only \u2014 clearing the browser loses nothing. <button class="link" data-go="cloud">Open Cloud sync</button></div>'+
+     '<div class="row"><button class="btn alt" id="d_export">Save a copy to this computer</button>'+
+     '<button class="btn alt" id="d_import">Load a saved file</button>'+
+     '<button class="btn alt" id="d_link">Also keep a live file</button></div>'+
+     '<p class="hint">A monthly exported copy costs nothing and protects you from a mistake nobody notices for weeks. Supabase will not save you from a wrong number entered correctly.</p></div>'+
+    '<div class="card"><h2>Bring in the Google Sheet</h2>'+
+     '<p class="sub">Export the <b>Account_Log</b> tab as CSV, then load it here. It will sync up like any other entry.</p>'+
+     '<input type="file" id="d_csv" accept=".csv,text/csv"></div>'+
+    '<div class="card"><h2>Danger zone</h2><div class="row">'+
+     '<button class="btn alt sm" id="d_purge">Delete all cancelled entries</button>'+
+     '<button class="btn danger sm" id="d_wipe">Erase everything on this device</button></div>'+
+     '<p class="hint">Erasing here does not empty Supabase. The next sync will bring it all back down.</p></div>';
+  }
+  return '<h1>Backup &amp; data</h1><p class="sub">Where your file lives, how to move it, and how to bring the old Google Sheet in.</p>'+
+  '<div class="card"><h2>Automatic file saving</h2>'+
+   (canFS
+    ? (fileHandle
+       ? '<div class="msg info">Linked to <b>'+esc(fileHandle.name)+'</b>. Every entry writes there within a second — no button to press. Keep that file in a Drive or OneDrive folder and it backs itself up off the machine too.</div>'
+       : '<div class="msg warn"><b>Not linked yet.</b> Right now everything is only inside this browser profile. Clearing browser data would wipe it. Click below once, choose a folder, and it will save itself from then on and reopen from there every time.</div>')
+    : '<div class="msg err"><b>This browser cannot write files directly.</b> That feature needs Chrome or Edge (version 86 or newer). Your data is still safe inside this browser, but you must download a copy yourself regularly. Installing a current Chrome on this machine is the fix.</div>')+
+   '<div class="row"><button class="btn" id="d_link">'+(fileHandle?'Change linked file':'Link data file')+'</button>'+
+   '<button class="btn alt" id="d_export">Save a copy now</button>'+
+   '<button class="btn alt" id="d_import">Open a saved file</button></div></div>'+
+
+  '<div class="card"><h2>Bring in the Google Sheet</h2>'+
+   '<p class="sub">Export the <b>Account_Log</b> tab as CSV from Google Sheets, then load it here. Columns expected: Date, Month, Worker Name, Stage, Item Code, Qty Sent (Out), Qty Done (In) — exactly the layout your Apps Script wrote.</p>'+
+   '<input type="file" id="d_csv" accept=".csv,text/csv"></div>'+
+
+  '<div class="card"><h2>Restore an earlier state</h2>'+
+   '<p class="sub">Eight automatic snapshots are kept inside this browser. Use one if an edit went wrong.</p>'+
+   (snaps.length? '<table><tbody>'+snaps.map((s,i)=>'<tr><td>'+dt(s.at)+'</td><td class="n">'+s.n+' entries</td>'+
+     '<td style="text-align:right"><button class="link" data-snap="'+i+'">restore this</button></td></tr>').join('')+'</tbody></table>'
+    : '<p class="sub">No snapshots yet.</p>')+'</div>'+
+
+  '<div class="card"><h2>Danger zone</h2><div class="row">'+
+   '<button class="btn alt sm" id="d_purge">Delete all cancelled entries</button>'+
+   '<button class="btn danger sm" id="d_wipe">Erase everything</button></div></div>';
+}
+function afterData(){
+  const _link=document.getElementById('d_link');
+  if(_link) _link.onclick=()=>{ (window.__pendingHandle?reconnect():linkFile()).then?.(render); };
+  const _ex=document.getElementById('d_export'); if(_ex) _ex.onclick=exportJSON;
+  const _im=document.getElementById('d_import'); if(_im) _im.onclick=importJSON;
+  const _csv=document.getElementById('d_csv'); if(_csv) _csv.onchange=e=>importCSV(e.target.files[0]);
+  document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{
+    const snaps=JSON.parse(localStorage.getItem(LS_SNAP)||'[]'); const s=snaps[+b.dataset.snap];
+    if(!s||!confirm('Replace current data with the snapshot from '+dt(s.at)+'?')) return;
+    DB=migrate(JSON.parse(s.data)); recompute(); touch(); render(); toast('Snapshot restored.');
+  });
+  const _pg=document.getElementById('d_purge'); if(_pg) _pg.onclick=()=>{
+    const n=DB.ledger.filter(e=>e.voided).length;
+    if(!n) return toast('There are no cancelled entries.','warn');
+    if(!confirm('Permanently remove '+n+' cancelled entries?'+
+      (sbOn()?'\n\nThey will be removed from Supabase as well.':''))) return;
+    deleteEvent(DB.ledger.filter(e=>e.voided).map(e=>e.id));
+    render(); toast(n+' entries removed.');
+  };
+  const _wp=document.getElementById('d_wipe'); if(_wp) _wp.onclick=()=>{
+    if(!confirm('This erases every entry. Save a copy first. Continue?')) return;
+    if(prompt('Type ERASE to confirm')!=='ERASE') return;
+    snapshot();
+    const keepSync=Object.assign({},DB.sync);
+    DB=blankDB();
+    DB.sync=Object.assign(keepSync,{lastPull:'',lastPush:''});
+    recompute(); touch(); render();
+    toast(cloudPrimary()?'Erased on this device. Supabase still holds it \u2014 the next sync brings it back.':'All data erased.','bad',9000);
+  };
+}
+function download(name,text,type){
+  const b=new Blob([text],{type:type||'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function stamp(){ const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()); }
+function exportJSON(){ download('harsha-factory-os-'+stamp()+'.json', JSON.stringify(DB,null,1)); toast('Copy saved to your Downloads folder.'); }
+function importJSON(){
+  const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json';
+  i.onchange=()=>{ const f=i.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{ try{ const d=JSON.parse(r.result);
+        if(!d||!Array.isArray(d.ledger)) throw 0;
+        if(!confirm('Replace current data with '+f.name+' ('+d.ledger.length+' entries)?')) return;
+        snapshot(); DB=migrate(d); recompute(); touch(); render(); toast('File loaded.');
+      }catch(e){ toast('That file is not a Factory OS backup.','bad'); } };
+    r.readAsText(f); };
+  i.click();
+}
+function csvRows(text){
+  const rows=[]; let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cur); cur=''; }
+    else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+    else if(ch!=='\r') cur+=ch;
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(c=>norm(c)!==''));
+}
+const STAGE_FROM_SHEET={'cutting':'cutting','prework':'prework','sending':'sending','receiving':'receiving',
+  'tested':'tested','packed (stock in)':'packed','packed':'packed','stock out':'stockout','stockout':'stockout','payment':'payment'};
+function importCSV(file){
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const rows=csvRows(r.result);
+    if(rows.length<2) return toast('That CSV looks empty.','bad');
+    const head=rows[0].map(h=>norm(h).toLowerCase());
+    const idx=n=>head.findIndex(h=>h.includes(n));
+    const iDate=idx('date'), iWorker=idx('worker'), iStage=idx('stage'), iItem=idx('item'),
+          iOut=idx('out'), iIn=idx('in');
+    if(iStage<0||iItem<0) return toast('Could not find Stage and Item Code columns in that CSV.','bad');
+    const added=[], skipped=[];
+    for(let i=1;i<rows.length;i++){
+      const r0=rows[i];
+      const stage=STAGE_FROM_SHEET[norm(r0[iStage]).toLowerCase()];
+      const item=code(r0[iItem]);
+      if(!stage||!item){ skipped.push(i+1); continue; }
+      const qOut=num(r0[iOut]), qIn=num(r0[iIn]);
+      const qty = (stage==='sending'||stage==='stockout') ? (qOut||qIn) : (qIn||qOut);
+      const d = iDate>=0 ? new Date(r0[iDate]) : new Date();
+      added.push({id:uid(), ts:(isNaN(d)?new Date():d).toISOString(), stage, item,
+        worker:iWorker>=0?norm(r0[iWorker]):'', qty, qty2:0, checkQty:'', rack:'',
+        note:'imported from Account_Log', voided:false, createdAt:new Date().toISOString()});
+    }
+    if(!added.length) return toast('No usable rows found.','bad');
+    if(!confirm('Import '+added.length+' entries?'+(skipped.length?'\n'+skipped.length+' rows will be skipped (unknown stage or blank item code).':'')+
+                '\n\nNote: packed rows import as rack stock. If some of those were straight-to-order, fix them afterwards in Records.')) return;
+    snapshot();
+    DB.ledger=DB.ledger.concat(added).sort((a,b)=>a.ts.localeCompare(b.ts));
+    recompute(); touch(); render();
+    toast(added.length+' entries imported.');
+  };
+  r.readAsText(file);
+}
+function toCSV(rows){ return rows.map(r=>r.map(c=>{
+  const s=(c==null?'':String(c)); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')).join('\n'); }
+function exportLedgerCSV(){
+  const rows=[['Date','Track','Stage','Item Code','Person','Qty','Straight to order','Rejected','Challan','Rate','Amount paid','Rack','Note','Cancelled']];
+  DB.ledger.forEach(e=>rows.push([new Date(e.ts).toLocaleString('en-IN'),
+    e.stage==='payment'?'Payment':(JOB_STAGES.includes(e.stage)?'Job work':'Factory'),
+    STAGES[e.stage].label,e.item,e.worker,e.qty,e.qty2||0,e.rejected||0,
+    e.challan||'',e.rate||'',e.amount||0,e.rack||'',e.note||'',e.voided?'yes':'']));
+  download('factory-records-'+stamp()+'.csv',toCSV(rows),'text/csv');
+}
+
+/* =========================================================================
+   17. SUPABASE SYNC  (optional layer, never the source of truth)
+   Local JSON stays authoritative. Sync pushes new/edited events up and pulls
+   other devices' events down. Offline simply means the push fails and the
+   rows stay marked dirty until the line comes back.
+   ========================================================================= */
+let SB = { token:'', refresh:'', busy:false, lastErr:'', timer:null, pending:null };
+
+function sbCfg(){ return DB.sync||{}; }
+/* Cloud primary: Supabase is the record. Local storage is only the write
+   buffer that holds an entry between Save and the server's acknowledgement. */
+function cloudPrimary(){ return sbOn() && sbCfg().mode==='cloud'; }
+function pushSoon(){
+  if(!cloudPrimary()) return;
+  clearTimeout(SB.pending);
+  const n=dirtyEvents().length;
+  if(n) cloudStatus('mem', n+' waiting');
+  SB.pending=setTimeout(()=>sbSync(true), 1200);
+}
+function sbOn(){ const c=sbCfg(); return !!(c.url && c.key); }
+function sbBase(){ return (sbCfg().url||'').replace(/\/+$/,''); }
+function deviceName(){
+  if(!DB.sync.device){ DB.sync.device = 'pc-'+Math.random().toString(36).slice(2,7); }
+  return DB.sync.device;
+}
+function cloudStatus(kind,txt){
+  const pill=document.getElementById('cloudPill');
+  if(!sbOn()){ pill.classList.add('hidden'); return; }
+  pill.classList.remove('hidden');
+  document.getElementById('cloudDot').className='dot '+kind;
+  document.getElementById('cloudTxt').textContent=txt;
+}
+function rev(e){ return e.editedAt || e.createdAt || e.ts || ''; }
+
+async function sbFetch(path, opts){
+  opts=opts||{};
+  const c=sbCfg();
+  const headers=Object.assign({
+    'apikey': c.key,
+    'Authorization': 'Bearer '+(SB.token||c.key),
+    'Content-Type': 'application/json'
+  }, opts.headers||{});
+  const res = await fetch(sbBase()+path, Object.assign({},opts,{headers}));
+  if(res.status===401 && c.email && SB.refresh){
+    const ok = await sbRefresh();
+    if(ok) return sbFetch(path, opts);
+  }
+  return res;
+}
+async function sbSignIn(email, password){
+  const c=sbCfg();
+  const res=await fetch(sbBase()+'/auth/v1/token?grant_type=password',{
+    method:'POST', headers:{'apikey':c.key,'Content-Type':'application/json'},
+    body:JSON.stringify({email:email,password:password})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok||!d.access_token){ SB.lastErr=(d.error_description||d.msg||d.message||'Sign in failed'); return false; }
+  SB.token=d.access_token; SB.refresh=d.refresh_token||'';
+  DB.sync.email=email; touch();
+  try{ localStorage.setItem('sb_rt', SB.refresh); }catch(e){}
+  return true;
+}
+async function sbRefresh(){
+  const c=sbCfg();
+  const rt=SB.refresh||(()=>{try{return localStorage.getItem('sb_rt')||''}catch(e){return''}})();
+  if(!rt) return false;
+  const res=await fetch(sbBase()+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST', headers:{'apikey':c.key,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:rt})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok||!d.access_token) return false;
+  SB.token=d.access_token; SB.refresh=d.refresh_token||rt;
+  try{ localStorage.setItem('sb_rt', SB.refresh); }catch(e){}
+  return true;
+}
+function sbRow(e){
+  return { id:e.id, ts:e.ts, stage:e.stage, item:e.item||'', worker:e.worker||'',
+           qty:num(e.qty), qty2:num(e.qty2), amount:num(e.amount), voided:!!e.voided,
+           rev:rev(e), device:deviceName(), data:e };
+}
+function dirtyEvents(){
+  const since=sbCfg().lastPush||'';
+  return DB.ledger.filter(e=>rev(e)>since);
+}
+async function sbDeleteRemote(){
+  const ids=(DB.deleted||[]).filter(Boolean);
+  if(!ids.length) return true;
+  for(let i=0;i<ids.length;i+=100){
+    const chunk=ids.slice(i,i+100).map(x=>'"'+String(x).replace(/"/g,'')+'"').join(',');
+    const res=await sbFetch('/rest/v1/factory_events?id=in.('+encodeURIComponent(chunk)+')',
+      {method:'DELETE', headers:{'Prefer':'return=minimal'}});
+    if(!res.ok){ SB.lastErr='Delete failed ('+res.status+'): '+(await res.text()).slice(0,200); return false; }
+  }
+  return true;
+}
+async function sbPush(){
+  if(!(await sbDeleteRemote())) return {ok:false,sent:0};
+  const rows=dirtyEvents();
+  const meta=[{key:'rates',data:DB.rates||{},rev:new Date().toISOString(),device:deviceName()},
+              {key:'staff',data:DB.staff||[],rev:new Date().toISOString(),device:deviceName()}];
+  let sent=0;
+  for(let i=0;i<rows.length;i+=200){
+    const chunk=rows.slice(i,i+200).map(sbRow);
+    const res=await sbFetch('/rest/v1/factory_events',{
+      method:'POST',
+      headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(chunk)});
+    if(!res.ok){ SB.lastErr='Push failed ('+res.status+'): '+(await res.text()).slice(0,200); return {ok:false,sent:sent}; }
+    sent+=chunk.length;
+  }
+  const mres=await sbFetch('/rest/v1/factory_meta',{
+    method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify(meta)});
+  if(!mres.ok){ SB.lastErr='Meta push failed ('+mres.status+')'; return {ok:false,sent:sent}; }
+  DB.sync.lastPush=new Date().toISOString();
+  return {ok:true,sent:sent};
+}
+async function sbPull(){
+  const since=sbCfg().lastPull||'1970-01-01T00:00:00Z';
+  let added=0, updated=0, page=0, maxSeen=since;
+  while(page<25){
+    const res=await sbFetch('/rest/v1/factory_events?select=id,rev,updated_at,data'+
+      '&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc&limit=500&offset='+(page*500));
+    if(!res.ok){ SB.lastErr='Pull failed ('+res.status+'): '+(await res.text()).slice(0,200); return {ok:false}; }
+    const rows=await res.json();
+    if(!rows.length) break;
+    const byId={}; DB.ledger.forEach(e=>byId[e.id]=e);
+    rows.forEach(r=>{
+      const inc=r.data; if(!inc||!inc.id) return;
+      if((DB.deleted||[]).indexOf(inc.id)!==-1) return; // deleted here, stay deleted
+      if(r.updated_at && r.updated_at>maxSeen) maxSeen=r.updated_at;
+      const cur=byId[inc.id];
+      if(!cur){ DB.ledger.push(inc); added++; }
+      else if((r.rev||'')>rev(cur)){ Object.assign(cur,inc); updated++; }
+    });
+    if(rows.length<500) break;
+    page++;
+  }
+  const mres=await sbFetch('/rest/v1/factory_meta?select=key,data,rev');
+  if(mres.ok){
+    const m=await mres.json();
+    m.forEach(r=>{
+      if(r.key==='rates'&&r.data) DB.rates=Object.assign({}, r.data, DB.rates);
+      if(r.key==='staff'&&Array.isArray(r.data)){
+        const s=new Set((DB.staff||[]).concat(r.data)); DB.staff=[...s];
+      }
+    });
+  }
+  DB.sync.lastPull=maxSeen;
+  DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
+  return {ok:true,added:added,updated:updated};
+}
+async function sbSync(quiet){
+  if(!sbOn()){ if(!quiet) toast('Set the project URL and key first.','warn'); return; }
+  if(SB.busy) return;
+  SB.busy=true; SB.lastErr=''; cloudStatus('mem','Syncing…');
+  try{
+    if(!navigator.onLine) throw new Error('This computer is offline. Entries are saved locally and will go up when the line returns.');
+    if(sbCfg().email && !SB.token){ const ok=await sbRefresh(); if(!ok) throw new Error('Signed out. Sign in again on the Cloud sync screen.'); }
+    const push=await sbPush(); if(!push.ok) throw new Error(SB.lastErr);
+    const pull=await sbPull(); if(!pull.ok) throw new Error(SB.lastErr);
+    recompute(); touch();
+    const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    cloudStatus('live','Synced '+t);
+    if(!quiet) toast('Sync done \u00b7 '+push.sent+' sent up, '+pull.added+' new and '+pull.updated+' updated came down.');
+    if(quiet && (pull.added||pull.updated)) { render(); toast(pull.added+' new entries arrived from another device.'); }
+  }catch(err){
+    SB.lastErr=err.message||String(err);
+    cloudStatus('err','Sync failed');
+    if(!quiet) toast(SB.lastErr,'bad',8000);
+  }finally{ SB.busy=false; if(route==='cloud') render(); }
+}
+function sbAutoStart(){
+  clearInterval(SB.timer);
+  if(sbOn() && (sbCfg().auto || cloudPrimary())){
+    cloudStatus('mem', cloudPrimary()?'Cloud primary':'Auto sync on');
+    SB.timer=setInterval(()=>sbSync(true), cloudPrimary()?30000:90000);
+    setTimeout(()=>sbSync(true), 2000);
+  } else if(sbOn()) cloudStatus('mem','Manual sync');
+  else cloudStatus('','');
+}
+
+const SB_SQL = [
+ '-- Run this once in Supabase \u2192 SQL Editor',
+ 'create table if not exists factory_events (',
+ '  id text primary key,',
+ '  ts timestamptz,',
+ '  stage text, item text, worker text,',
+ '  qty numeric, qty2 numeric, amount numeric,',
+ '  voided boolean default false,',
+ '  rev text, device text,',
+ '  data jsonb not null,',
+ '  updated_at timestamptz default now()',
+ ');',
+ 'create table if not exists factory_meta (',
+ '  key text primary key, data jsonb, rev text, device text,',
+ '  updated_at timestamptz default now()',
+ ');',
+ '',
+ 'create or replace function touch_updated() returns trigger as $$',
+ 'begin new.updated_at = now(); return new; end $$ language plpgsql;',
+ 'drop trigger if exists t1 on factory_events;',
+ 'create trigger t1 before insert or update on factory_events',
+ '  for each row execute function touch_updated();',
+ 'drop trigger if exists t2 on factory_meta;',
+ 'create trigger t2 before insert or update on factory_meta',
+ '  for each row execute function touch_updated();',
+ 'create index if not exists idx_events_updated on factory_events (updated_at);',
+ '',
+ '-- Lock it down. Without this anyone with your URL can read your payments.',
+ 'alter table factory_events enable row level security;',
+ 'alter table factory_meta   enable row level security;',
+ 'create policy "signed in only" on factory_events',
+ '  for all to authenticated using (true) with check (true);',
+ 'create policy "signed in only" on factory_meta',
+ '  for all to authenticated using (true) with check (true);'
+].join('\n');
+
+function vCloud(){
+  const c=sbCfg();
+  const dirty=sbOn()?dirtyEvents().length:0;
+  const signed = !!SB.token;
+  return '<h1>Cloud sync</h1><p class="sub stripe">Optional. Your local file stays in charge \u2014 this copies entries up to Supabase so a second computer, or your phone, sees the same data. Turn it off and nothing about the app changes.</p>'+
+
+  (sbOn()? '' : '<div class="msg info"><b>Not connected.</b> The app works completely without this. Set it up only if more than one person needs to enter data, or you want the ledger reachable from outside the factory.</div>')+
+
+  '<div class="card"><h2>Step 1 \u00b7 Create the tables</h2>'+
+   '<p class="sub">Make a free project at supabase.com, open <b>SQL Editor</b>, paste this and run it. It also switches on Row Level Security, which is what stops strangers reading your ledger.</p>'+
+   '<textarea id="sbsql" rows="10" spellcheck="false" style="font-family:var(--font-data);font-size:.8rem;white-space:pre;overflow:auto">'+esc(SB_SQL)+'</textarea>'+
+   '<div class="row" style="margin-top:10px"><button class="btn alt sm" id="sb_copy">Copy the SQL</button></div></div>'+
+
+  '<div class="card"><h2>Step 2 \u00b7 Connect this computer</h2><div class="fields">'+
+   '<label class="f"><span class="lbl">Project URL</span><input type="text" id="sb_url" value="'+esc(c.url||'')+'" placeholder="https://abcdefgh.supabase.co"></label>'+
+   '<label class="f"><span class="lbl">Anon / publishable key</span><input type="text" id="sb_key" value="'+esc(c.key||'')+'" placeholder="eyJhbGciOi\u2026"><span class="hint">The anon key only. Never paste the service_role key here \u2014 it ignores all security rules.</span></label>'+
+   '<label class="f"><span class="lbl">This computer\u2019s name</span><input type="text" id="sb_dev" value="'+esc(c.device||'')+'" placeholder="packing-pc"></label>'+
+   '</div><div class="row" style="margin-top:12px"><button class="btn" id="sb_save">Save connection</button>'+
+   '<button class="btn alt" id="sb_test">Test it</button></div></div>'+
+
+  '<div class="card"><h2>Step 3 \u00b7 Sign in</h2>'+
+   '<p class="sub">Create a user in Supabase under <b>Authentication \u2192 Users</b>, then sign in here. Signing in is what satisfies the security rule \u2014 without it the tables will refuse to answer.</p>'+
+   (signed
+     ? '<div class="msg info">Signed in as <b>'+esc(c.email||'')+'</b> on this browser session.</div>'
+     : '<div class="fields">'+
+       '<label class="f"><span class="lbl">Email</span><input type="text" id="sb_em" value="'+esc(c.email||'')+'"></label>'+
+       '<label class="f"><span class="lbl">Password</span><input type="password" id="sb_pw"></label>'+
+       '</div><div class="row" style="margin-top:12px"><button class="btn" id="sb_in">Sign in</button></div>')+
+   '</div>'+
+
+  '<div class="card"><h2>Step 4 \u00b7 Where the record lives</h2>'+
+   '<p class="sub">Pick one. You can change it whenever you like without losing anything.</p>'+
+   '<div class="stages" style="max-width:640px">'+
+     '<button data-mode="local" aria-pressed="'+(c.mode!=='cloud')+'" style="--sc:var(--w-out)"><span class="bar"></span>'+
+       '<span class="n">default</span><span class="l">File on this PC</span></button>'+
+     '<button data-mode="cloud" aria-pressed="'+(c.mode==='cloud')+'" style="--sc:var(--copper)"><span class="bar"></span>'+
+       '<span class="n">online</span><span class="l">Supabase</span></button>'+
+   '</div>'+
+   (c.mode==='cloud'
+     ? '<div class="msg info"><b>Supabase holds the record.</b> Entries go up within a second of saving. This computer keeps only a working copy so nothing is lost between pressing Save and the server answering \u2014 you are not asked to keep a file, and clearing this browser loses nothing.</div>'
+     : '<div class="msg info"><b>The file on this computer holds the record.</b> Supabase, if you sync, is a second copy. Choose this if the internet here is unreliable.</div>')+
+   (c.mode==='cloud' && !signed
+     ? '<div class="msg err"><b>You are not signed in.</b> In this mode nothing can be saved to Supabase until you sign in at Step 3.</div>' : '')+
+   '</div>'+
+
+  '<div class="card"><h2>Step 5 \u00b7 Sync</h2>'+
+   '<div class="grid g4" style="margin-bottom:14px">'+
+     stat('Waiting to go up',dirty,dirty?'bad':'ok')+
+     stat('Entries here',DB.ledger.length)+
+     stat('Last sent up',c.lastPush?dt(c.lastPush):'never')+
+     stat('Last brought down',c.lastPull?dt(c.lastPull):'never')+
+   '</div>'+
+   (SB.lastErr?'<div class="msg err"><b>Last error</b><br>'+esc(SB.lastErr)+'</div>':'')+
+   '<div class="row"><button class="btn" id="sb_sync">Sync now</button>'+
+   '<label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="sb_auto" style="width:auto" '+(c.auto?'checked':'')+'> Sync automatically every 90 seconds</label>'+
+   '<span style="flex:1"></span><button class="btn alt sm" id="sb_reset">Forget the cloud</button></div>'+
+   '<p class="hint">Cancel an entry rather than deleting it when sync is on. A cancelled entry travels to the other computers; a deleted one does not, and will come back on the next pull.</p></div>';
+}
+function afterCloud(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:'';};
+  document.getElementById('sb_copy').onclick=()=>{
+    const t=document.getElementById('sbsql'); t.select();
+    try{ document.execCommand('copy'); toast('SQL copied. Paste it into the Supabase SQL editor.'); }
+    catch(e){ toast('Select the text and copy it manually.','warn'); }
+  };
+  document.getElementById('sb_save').onclick=()=>{
+    DB.sync.url=norm(g('sb_url')).replace(/\/+$/,'');
+    DB.sync.key=norm(g('sb_key'));
+    DB.sync.device=norm(g('sb_dev'))||deviceName();
+    if(/service_role|"role":"service_role"/.test(DB.sync.key)) return toast('That looks like a service_role key. Use the anon key.','bad',9000);
+    touch(); sbAutoStart(); render(); toast('Connection saved.');
+  };
+  document.getElementById('sb_test').onclick=async()=>{
+    DB.sync.url=norm(g('sb_url')).replace(/\/+$/,''); DB.sync.key=norm(g('sb_key')); touch();
+    if(!sbOn()) return toast('Fill in both the URL and the key.','warn');
+    try{
+      const res=await sbFetch('/rest/v1/factory_events?select=id&limit=1');
+      if(res.ok) toast('Connected. The tables answered.');
+      else if(res.status===401||res.status===403) toast('Reached Supabase, but access was refused. Sign in at Step 3.','warn',8000);
+      else toast('Supabase replied '+res.status+'. Check the URL and that the SQL ran.','bad',8000);
+    }catch(e){ toast('Could not reach Supabase. Check the URL and your internet.','bad',8000); }
+  };
+  const si=document.getElementById('sb_in');
+  if(si) si.onclick=async()=>{
+    if(!sbOn()) return toast('Save the connection first.','warn');
+    const ok=await sbSignIn(norm(g('sb_em')), g('sb_pw'));
+    if(ok){ render(); toast('Signed in.'); sbAutoStart(); }
+    else toast(SB.lastErr||'Sign in failed.','bad',8000);
+  };
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.mode;
+    if(m==='cloud'){
+      if(!sbOn()) return toast('Save the connection at Step 2 first.','warn');
+      if(!SB.token) toast('Sign in at Step 3, otherwise nothing will reach Supabase.','warn',8000);
+      if(!confirm('Make Supabase the record?\n\nEntries will be sent up immediately and this computer will only keep a working copy. Everything already here will be pushed up on the next sync.')) return;
+    }
+    DB.sync.mode=m; touch(); sbAutoStart(); render();
+    toast(m==='cloud'?'Supabase is now the record.':'The file on this computer is now the record.');
+  });
+  document.getElementById('sb_sync').onclick=()=>sbSync(false);
+  document.getElementById('sb_auto').onchange=e=>{ DB.sync.auto=e.target.checked; touch(); sbAutoStart(); };
+  document.getElementById('sb_reset').onclick=()=>{
+    if(!confirm('Disconnect from Supabase? Your local data is untouched.')) return;
+    DB.sync={url:'',key:'',email:'',device:DB.sync.device,lastPush:'',lastPull:'',auto:false,mode:'local'};
+    SB.token=''; SB.refresh=''; try{localStorage.removeItem('sb_rt');}catch(e){}
+    touch(); sbAutoStart(); render(); toast('Disconnected.');
+  };
+}
+
+/* ---------- 16. WIRING ---------- */
+document.getElementById('btnSearch').onclick=()=>searchModal('');
+document.getElementById('btnLink').onclick=()=>{ window.__pendingHandle?reconnect():linkFile(); };
+document.getElementById('btnZoom').onclick=()=>{
+  const cur=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const next = cur>=19 ? 15 : cur+2;
+  document.documentElement.style.setProperty('--fs', next+'px');
+  try{ localStorage.setItem('harsha_fs', next); }catch(e){}
+};
+try{ const fs=localStorage.getItem('harsha_fs'); if(fs) document.documentElement.style.setProperty('--fs',fs+'px'); }catch(e){}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); save(); toast('Saved.'); }
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
+  if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); searchModal(''); return; }
+  if(e.key==='/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); searchModal(''); }
+});
+window.addEventListener('beforeunload',e=>{
+  saveLocal();
+  if(cloudPrimary()){
+    if(dirtyEvents().length){ e.preventDefault(); e.returnValue=''; }
+    return;
+  }
+  if(!fileHandle && DB.ledger.length){ e.preventDefault(); e.returnValue=''; }
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-item]'); if(t) itemCard(t.dataset.item);
+});
+window.closeModal=closeModal;
+window.addEventListener('online', ()=>{ if(sbOn()&&sbCfg().auto) sbSync(true); });
+
+/* ---------- 18. OFFLINE SHELL ---------- */
+function offlineBar(){
+  document.getElementById('offbar').classList.toggle('hidden', navigator.onLine);
+}
+window.addEventListener('online',offlineBar);
+window.addEventListener('offline',offlineBar);
+offlineBar();
+
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed' && navigator.serviceWorker.controller){
+            const bar=document.getElementById('updbar');
+            bar.classList.remove('hidden');
+            document.getElementById('updBtn').onclick=()=>{
+              nw.postMessage({type:'SKIP_WAITING'});
+              setTimeout(()=>location.reload(),300);
+            };
+          }
+        });
+      });
+    }).catch(()=>{});
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
