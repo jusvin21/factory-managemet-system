@@ -486,12 +486,10 @@ async function boot(){
   recompute();
   if(fileHandle) setStore('live', fileHandle.name+' · linked');
   else if(!window.__pendingHandle) setStore('mem', canFS?'Browser only — link a file':'Browser only');
+  if(sbOn()){ await sbRestore(); }
   render();
   sbAutoStart();
-  if(cloudPrimary()){
-    cloudStatus('mem','Loading from Supabase\u2026');
-    sbSync(true).then(()=>{ recompute(); render(); });
-  } else if(!fileHandle && !window.__pendingHandle && DB.ledger.length===0) go('data');
+  if(!sbOn() && !fileHandle && !window.__pendingHandle && DB.ledger.length===0) go('data');
 }
 
 /* ---------- 5. WRITE OPERATIONS ---------- */
@@ -1649,7 +1647,7 @@ function exportLedgerCSV(){
    other devices' events down. Offline simply means the push fails and the
    rows stay marked dirty until the line comes back.
    ========================================================================= */
-let SB = { token:'', refresh:'', busy:false, lastErr:'', timer:null, pending:null };
+let SB = { token:'', refresh:'', expires:0, busy:false, lastErr:'', timer:null, pending:null, refreshing:null };
 
 function sbCfg(){ return DB.sync||{}; }
 /* Cloud primary: Supabase is the record. Local storage is only the write
@@ -1680,6 +1678,7 @@ function rev(e){ return e.editedAt || e.createdAt || e.ts || ''; }
 async function sbFetch(path, opts){
   opts=opts||{};
   const c=sbCfg();
+  if(c.email && !sessionAlive() && readRT()) await sbRefresh();
   const headers=Object.assign({
     'apikey': c.key,
     'Authorization': 'Bearer '+(SB.token||c.key),
@@ -1700,22 +1699,55 @@ async function sbSignIn(email, password){
   const d=await res.json().catch(()=>({}));
   if(!res.ok||!d.access_token){ SB.lastErr=(d.error_description||d.msg||d.message||'Sign in failed'); return false; }
   SB.token=d.access_token; SB.refresh=d.refresh_token||'';
+  SB.expires=Date.now()+((d.expires_in||3600)*1000);
   DB.sync.email=email; touch();
-  try{ localStorage.setItem('sb_rt', SB.refresh); }catch(e){}
+  writeRT(SB.refresh);
   return true;
 }
 async function sbRefresh(){
-  const c=sbCfg();
-  const rt=SB.refresh||(()=>{try{return localStorage.getItem('sb_rt')||''}catch(e){return''}})();
-  if(!rt) return false;
-  const res=await fetch(sbBase()+'/auth/v1/token?grant_type=refresh_token',{
-    method:'POST', headers:{'apikey':c.key,'Content-Type':'application/json'},
-    body:JSON.stringify({refresh_token:rt})});
-  const d=await res.json().catch(()=>({}));
-  if(!res.ok||!d.access_token) return false;
-  SB.token=d.access_token; SB.refresh=d.refresh_token||rt;
-  try{ localStorage.setItem('sb_rt', SB.refresh); }catch(e){}
-  return true;
+  /* Supabase rotates refresh tokens: each one works exactly once. If two
+     callers refresh at the same moment the second is rejected and the user is
+     thrown out. So all callers share a single in-flight promise. */
+  if(SB.refreshing) return SB.refreshing;
+  SB.refreshing = (async ()=>{
+    const c=sbCfg();
+    const rt=SB.refresh||readRT();
+    if(!rt || !sbOn()) return false;
+    try{
+      const res=await fetch(sbBase()+'/auth/v1/token?grant_type=refresh_token',{
+        method:'POST', headers:{'apikey':c.key,'Content-Type':'application/json'},
+        body:JSON.stringify({refresh_token:rt})});
+      const d=await res.json().catch(()=>({}));
+      if(!res.ok||!d.access_token){
+        // A used-once token can fail transiently; only clear it on a hard reject.
+        if(res.status===400||res.status===401) clearRT();
+        return false;
+      }
+      SB.token=d.access_token;
+      SB.refresh=d.refresh_token||rt;
+      SB.expires=Date.now()+((d.expires_in||3600)*1000);
+      writeRT(SB.refresh);
+      return true;
+    }catch(e){ return false; }
+  })();
+  const out = await SB.refreshing;
+  SB.refreshing = null;
+  return out;
+}
+/* The refresh token lives in localStorage so the session survives closing the
+   browser. It is scoped to this origin and grants nothing without the anon key. */
+function writeRT(t){ try{ localStorage.setItem('sb_rt', t); }catch(e){} }
+function readRT(){ try{ return localStorage.getItem('sb_rt')||''; }catch(e){ return ''; } }
+function clearRT(){ try{ localStorage.removeItem('sb_rt'); }catch(e){} }
+function sessionAlive(){ return !!SB.token && (!SB.expires || Date.now() < SB.expires-60000); }
+/* Restore a previous session before the first render, so the app never shows a
+   sign-in form to somebody who is already signed in. */
+async function sbRestore(){
+  if(!sbOn()) return false;
+  if(sessionAlive()) return true;
+  if(!readRT()) return false;
+  cloudStatus('mem','Restoring session\u2026');
+  return await sbRefresh();
 }
 function sbRow(e){
   return { id:e.id, ts:e.ts, stage:e.stage, item:e.item||'', worker:e.worker||'',
@@ -1800,7 +1832,10 @@ async function sbSync(quiet){
   SB.busy=true; SB.lastErr=''; cloudStatus('mem','Syncing…');
   try{
     if(!navigator.onLine) throw new Error('This computer is offline. Entries are saved locally and will go up when the line returns.');
-    if(sbCfg().email && !SB.token){ const ok=await sbRefresh(); if(!ok) throw new Error('Signed out. Sign in again on the Cloud sync screen.'); }
+    if(sbCfg().email && !sessionAlive()){
+      const ok=await sbRestore();
+      if(!ok) throw new Error('Your saved session has expired. Sign in once more on the Cloud sync screen.');
+    }
     const push=await sbPush(); if(!push.ok) throw new Error(SB.lastErr);
     const pull=await sbPull(); if(!pull.ok) throw new Error(SB.lastErr);
     recompute(); touch();
@@ -1810,16 +1845,19 @@ async function sbSync(quiet){
     if(quiet && (pull.added||pull.updated)) { render(); toast(pull.added+' new entries arrived from another device.'); }
   }catch(err){
     SB.lastErr=err.message||String(err);
-    cloudStatus('err','Sync failed');
+    const gone=/session has expired|Signed out/i.test(SB.lastErr);
+    cloudStatus('err', gone?'Sign in needed':'Sync failed');
+    if(gone && !SB.warned){ SB.warned=true; toast('Supabase signed this computer out. Open Cloud sync and sign in once \u2014 nothing has been lost.','bad',12000); }
     if(!quiet) toast(SB.lastErr,'bad',8000);
-  }finally{ SB.busy=false; if(route==='cloud') render(); }
+  }finally{ SB.busy=false; if(!SB.lastErr) SB.warned=false; if(route==='cloud') render(); }
 }
 function sbAutoStart(){
   clearInterval(SB.timer);
   if(sbOn() && (sbCfg().auto || cloudPrimary())){
     cloudStatus('mem', cloudPrimary()?'Cloud primary':'Auto sync on');
     SB.timer=setInterval(()=>sbSync(true), cloudPrimary()?30000:90000);
-    setTimeout(()=>sbSync(true), 2000);
+    if(cloudPrimary()) cloudStatus('mem','Loading from Supabase\u2026');
+    setTimeout(()=>sbSync(true).then(()=>{ recompute(); render(); }), 400);
   } else if(sbOn()) cloudStatus('mem','Manual sync');
   else cloudStatus('','');
 }
@@ -1863,7 +1901,7 @@ const SB_SQL = [
 function vCloud(){
   const c=sbCfg();
   const dirty=sbOn()?dirtyEvents().length:0;
-  const signed = !!SB.token;
+  const signed = sessionAlive() || !!readRT();
   return '<h1>Cloud sync</h1><p class="sub stripe">Optional. Your local file stays in charge \u2014 this copies entries up to Supabase so a second computer, or your phone, sees the same data. Turn it off and nothing about the app changes.</p>'+
 
   (sbOn()? '' : '<div class="msg info"><b>Not connected.</b> The app works completely without this. Set it up only if more than one person needs to enter data, or you want the ledger reachable from outside the factory.</div>')+
@@ -1883,7 +1921,8 @@ function vCloud(){
   '<div class="card"><h2>Step 3 \u00b7 Sign in</h2>'+
    '<p class="sub">Create a user in Supabase under <b>Authentication \u2192 Users</b>, then sign in here. Signing in is what satisfies the security rule \u2014 without it the tables will refuse to answer.</p>'+
    (signed
-     ? '<div class="msg info">Signed in as <b>'+esc(c.email||'')+'</b> on this browser session.</div>'
+     ? '<div class="msg info"><b>Signed in as '+esc(c.email||'')+'</b> on this computer. You will not be asked again on this browser \u2014 the session renews itself, including after the machine is switched off. '+
+       '<button class="link" id="sb_out">Sign out</button></div>'
      : '<div class="fields">'+
        '<label class="f"><span class="lbl">Email</span><input type="text" id="sb_em" value="'+esc(c.email||'')+'"></label>'+
        '<label class="f"><span class="lbl">Password</span><input type="password" id="sb_pw"></label>'+
@@ -1941,6 +1980,11 @@ function afterCloud(){
       else if(res.status===401||res.status===403) toast('Reached Supabase, but access was refused. Sign in at Step 3.','warn',8000);
       else toast('Supabase replied '+res.status+'. Check the URL and that the SQL ran.','bad',8000);
     }catch(e){ toast('Could not reach Supabase. Check the URL and your internet.','bad',8000); }
+  };
+  const so=document.getElementById('sb_out');
+  if(so) so.onclick=()=>{
+    if(!confirm('Sign out of Supabase on this computer? You will have to type the password again.')) return;
+    SB.token=''; SB.refresh=''; SB.expires=0; clearRT(); render(); toast('Signed out.');
   };
   const si=document.getElementById('sb_in');
   if(si) si.onclick=async()=>{
