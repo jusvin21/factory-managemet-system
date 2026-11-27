@@ -101,7 +101,7 @@ h2{font-family:var(--font-display);font-size:1rem;letter-spacing:.09em;text-tran
 /* ---------- form ---------- */
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 label.f{display:block}
-label.f .lbl{font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.76rem;color:var(--ink-2);margin-bottom:5px;display:block}
+label.f .lbl,div.f .lbl{font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.76rem;color:var(--ink-2);margin-bottom:5px;display:block}
 textarea{width:100%;resize:vertical}
 input[type=text],input[type=password],input[type=number],input[type=datetime-local],select,textarea{
   width:100%;padding:9px 10px;background:#fff;border:1px solid var(--rule);border-radius:2px}
@@ -170,6 +170,103 @@ tr.void td{opacity:.42;text-decoration:line-through}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .filters label.f{min-width:150px}
 
+/* ---------- schedule ---------- */
+.mono{font-family:var(--font-data)}
+.mchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mchip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--rule);border-left:6px solid var(--mc);background:var(--panel);border-radius:2px;cursor:pointer;font-family:var(--font-display);letter-spacing:.05em;text-transform:uppercase;font-size:.82rem;color:var(--ink)}
+.mchip b{font-family:var(--font-data);font-weight:400;color:var(--ink-2);text-transform:none}
+.mchip[aria-pressed="true"]{background:var(--ink);color:#F2F4EF;border-color:var(--ink);border-left-color:var(--mc)}
+.mchip[aria-pressed="true"] b{color:#C9D0D5}
+.ssum{position:sticky;top:0;z-index:6;background:var(--paper);padding:12px 0;margin-bottom:8px;display:grid;grid-template-columns:auto minmax(200px,1.1fr) minmax(0,3fr);gap:18px;align-items:center;border-bottom:1px solid var(--rule)}
+.ssum-pct .big{font-family:var(--font-display);font-size:3.1rem;line-height:1;color:var(--mc)}
+.ssum-pct .big small{font-size:1.4rem}
+.ssum-pct .cap{font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.7rem;color:var(--ink-2);margin-top:4px}
+.sp{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center;font-size:.8rem;color:var(--ink-2);margin-bottom:6px}
+.sp b{font-family:var(--font-data);font-weight:400;text-align:right;color:var(--ink)}
+.sbar{display:flex;height:12px;background:var(--rule-2);border-radius:2px;overflow:hidden}
+.sbar.thin{height:8px}
+.sbar span{display:block;height:100%}
+.ssum-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.ms{background:var(--panel);border:1px solid var(--rule);border-radius:2px;padding:7px 10px}
+.ms .k{font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;font-size:.62rem;color:var(--ink-3)}
+.ms .v{font-family:var(--font-data);font-size:1.15rem;white-space:nowrap}
+.ms .v small{font-size:.72rem;color:var(--ink-3)}
+.ms .v.bad{color:var(--bad)} .ms .v.mk{color:#185FA5}
+.sfilt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.sfilt #sc_q{flex:1 1 220px;width:auto}
+.sfilt select{width:auto}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid var(--rule);background:var(--panel);padding:6px 10px;border-radius:2px;font-size:.8rem;cursor:pointer;color:var(--ink)}
+.fchip[aria-pressed="true"]{background:var(--ink);color:#F2F4EF;border-color:var(--ink)}
+.fchip .c{font-family:var(--font-data);color:var(--ink-3);margin-left:5px}
+.fchip[aria-pressed="true"] .c{color:#C9D0D5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--ink-2);margin:6px 0 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ssec{border:1px solid var(--rule);border-left:7px solid var(--mc);background:var(--panel);margin:0 0 18px}
+.ssec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--panel-2);background:color-mix(in srgb,var(--mc) 10%,var(--panel))}
+.ssec-h .t{font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;font-size:1.02rem;color:var(--mc);font-weight:600}
+.srow{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(150px,230px) 150px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--rule-2);cursor:pointer;outline:none}
+.srow:hover{background:var(--panel-2)}
+.srow:focus-visible{box-shadow:inset 4px 0 0 var(--copper);background:var(--panel-2)}
+.srow.open{background:var(--panel-2);border-bottom-color:transparent}
+.sc-code .mono{font-weight:600}
+.utag{display:inline-block;margin-left:6px;font-size:.62rem;font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;background:var(--bad-soft);color:var(--bad);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.moved{display:inline-block;width:8px;height:8px;border-radius:50%;background:#378ADD;margin-left:6px;vertical-align:1px}
+.sc-model .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-model .ln{font-size:.78rem;color:var(--ink-2)}
+.sc-nums{display:flex;justify-content:space-between;font-family:var(--font-data);font-size:.68rem;color:var(--ink-3);margin-top:3px}
+.sc-st{text-align:right}
+.schip{display:inline-block;font-family:var(--font-display);letter-spacing:.05em;text-transform:uppercase;font-size:.66rem;padding:3px 8px;border-radius:2px;white-space:nowrap;margin:1px 0}
+.schip.tint{background:var(--panel-2);background:color-mix(in srgb,var(--mc) 16%,#fff);color:var(--ink)}
+.sdet{padding:6px 14px 16px 14px;border-bottom:1px solid var(--rule);background:var(--panel-2)}
+.sdet-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.84rem;color:var(--ink-2);margin-bottom:8px}
+.lbl2{font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.7rem;color:var(--ink-2)}
+.pboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px;margin:6px 0 10px}
+.pbox{background:var(--panel);border:1px solid var(--rule);border-top:4px solid;border-radius:2px;padding:8px 6px;text-align:center}
+.pbox b{display:block;font-family:var(--font-data);font-size:1.3rem;font-weight:400}
+.pbox small{font-size:.7rem;color:var(--ink-2)}
+.sdet-meta{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--ink-2)}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hchip{font-size:.74rem;padding:3px 8px;border:1px solid var(--rule);border-left:4px solid var(--mc);background:var(--panel);border-radius:2px}
+.hc{position:fixed;z-index:130;width:340px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--ink-2);border-radius:3px;box-shadow:0 10px 28px rgba(16,24,31,.22);padding:12px 14px;font-size:.82rem;pointer-events:none}
+.hc-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hc-h .mono{font-size:1.05rem;font-weight:600}
+.hc-sld{font-family:var(--font-data);font-size:.72rem;color:var(--ink-3);text-align:right}
+.hc-m{color:var(--ink-2);margin:2px 0 8px}
+.hc-r{display:grid;grid-template-columns:36px 1fr 1fr 1.2fr;gap:6px;padding:3px 0 3px 8px;border-left:4px solid var(--mc);margin-bottom:3px;font-family:var(--font-data);font-size:.74rem}
+.hc-w{margin-top:6px;color:var(--ink-2)}
+.hc-e{list-style:none;margin:8px 0 0;padding:6px 0 0;border-top:1px solid var(--rule-2)}
+.hc-e li{display:grid;grid-template-columns:78px 36px 46px 1fr;gap:6px;align-items:center;font-size:.74rem;padding:2px 0}
+.hc-e li b{font-family:var(--font-data);font-weight:400;text-align:right}
+.hc-e li span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.dlines td{vertical-align:top}
+/* ---------- cutter app ---------- */
+body.cutter nav,body.cutter #btnLink,body.cutter #btnSearch,body.cutter #storePill{display:none !important}
+body.cutter main{max-width:640px;margin:0 auto;padding:14px 12px 60px}
+.cut-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.cut-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cut-stats div{background:var(--panel);border:1px solid var(--rule);border-radius:2px;padding:10px;text-align:center}
+.cut-stats b{display:block;font-family:var(--font-data);font-size:1.5rem;font-weight:400}
+.cut-stats span{font-size:.72rem;color:var(--ink-2)}
+.cl-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--rule);border-left:6px solid var(--mc);background:var(--panel);margin-bottom:8px;border-radius:2px;cursor:pointer}
+.cl-row.dim{opacity:.55}
+.cl-row .mono{font-weight:600;font-size:1.05rem}
+.cl-row .tc{font-family:var(--font-data);font-size:1.7rem;text-align:right;line-height:1}
+.cl-row .tc small{display:block;font-family:var(--font-body);font-size:.66rem;color:var(--ink-3);margin-top:3px}
+.pad-card{border-left:6px solid var(--mc)}
+.padout{font-family:var(--font-data);font-size:2.6rem;text-align:right;padding:6px 12px;border:1px solid var(--ink-2);background:#fff;margin:12px 0 10px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{font-family:var(--font-data);font-size:1.6rem;padding:16px 0;border:1px solid var(--rule);background:var(--panel);border-radius:3px;cursor:pointer}
+.pad button:active{background:var(--panel-2)}
+@media(max-width:720px){
+  .ssum{grid-template-columns:1fr;gap:10px;position:static}
+  .srow{grid-template-columns:1fr auto;grid-template-areas:"code st" "model model" "bar bar";gap:6px 10px;padding:12px}
+  .sc-code{grid-area:code}.sc-st{grid-area:st}.sc-model{grid-area:model}.sc-bar{grid-area:bar}
+  .sc-model .nm{white-space:normal}
+  .hc{display:none}
+}
+@media print{ .ssum{position:static} .srow{break-inside:avoid} }
+
 @media(max-width:820px){
   .wrap{flex-direction:column}
   nav{width:100%;display:flex;overflow-x:auto;padding:0;border-right:0;border-bottom:1px solid var(--rule)}
@@ -206,6 +303,7 @@ tr.void td{opacity:.42;text-decoration:line-through}
 
 <div id="modal" class="hidden"></div>
 <div id="toasts"></div>
+<div id="hc" class="hc hidden" role="tooltip"></div>
 <div id="offbar" class="offbar hidden">Working offline &mdash; entries are being saved on this device and will sync when the connection returns.</div>
 <div id="updbar" class="offbar upd hidden">A newer version of Factory OS is ready. <button class="link" id="updBtn" style="color:#fff">Reload now</button></div>
 
@@ -217,6 +315,10 @@ tr.void td{opacity:.42;text-decoration:line-through}
    Nothing is stored twice, so nothing can disagree with itself.
    ========================================================================= */
 
+/* The cutter app is this same file opened at /cutter. It keeps its own storage
+   so an office browser and a cutter phone never mix data or logins. */
+const CUTTER = /\/cutter\/?$/.test(location.pathname) || /[?&]mode=cutter\b/.test(location.search);
+
 /* ---------- 1. STAGE DEFINITIONS ---------- */
 const STAGES = {
   cutting  :{label:'Cutting',   short:'CUT', c:'var(--w-cut)', who:'Cut by',        q:'Qty cut'},
@@ -226,6 +328,7 @@ const STAGES = {
   tested   :{label:'Tested',    short:'TST', c:'var(--w-tst)', who:'Tested by',     q:'Qty tested'},
   packed   :{label:'Packed',    short:'PCK', c:'var(--w-pck)', who:'Packed by',     q:'Qty to rack (stock in)'},
   stockout :{label:'Stock out', short:'OUT', c:'var(--w-out)', who:'Issued to',     q:'Qty taken from rack'},
+  dispatch :{label:'Dispatch',  short:'DSP', c:'#2F3E5C',     who:'Dispatched to', q:'Qty dispatched'},
   payment  :{label:'Payment',   short:'PAY', c:'var(--copper)', who:'Paid to',      q:'Amount paid'}
 };
 const ORDER = ['cutting','prework','sending','receiving','tested','packed','stockout'];
@@ -246,7 +349,8 @@ let ui = { stage:'cutting', lastItem:'', filters:{} };
 function blankDB(){
   return { app:'harsha-factory-os', version:2, createdAt:new Date().toISOString(),
            lastSaved:null, ledger:[], deleted:[], staff:[], rates:{}, settings:{},
-           sync:{url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',auto:false,mode:'local'} };
+           schedules:[], deletedSchedules:[], parts:{}, partsRev:'',
+           sync:{url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',lastSchedPush:'',auto:false,mode:'local'} };
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function num(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
@@ -266,6 +370,7 @@ function localInput(d){ const p=n=>String(n).padStart(2,'0');
 /* ---------- 3. DERIVATION ENGINE ---------- */
 function blankItem(c){
   return {code:c, cut:0, prework:0, sent:0, received:0, tested:0, stored:0, toOrder:0, stockOut:0,
+          dispatched:0, dispRack:0, dispOrder:0,
           rack:'', check:null, first:null, last:null, events:0};
 }
 function derive(){
@@ -292,6 +397,7 @@ function derive(){
       case 'tested':    it.tested+=q; break;
       case 'packed':    it.stored+=q; it.toOrder+=q2; if(e.rack) it.rack=e.rack; break;
       case 'stockout':  it.stockOut+=q; break;
+      case 'dispatch':  it.dispatched+=q; if(e.source==='rack') it.dispRack+=q; else it.dispOrder+=q; break;
     }
     if(e.stage==='receiving'){
       const payable=Math.max(0,q-num(e.rejected))*num(e.rate);
@@ -322,10 +428,12 @@ function derive(){
     const it=items[c];
     it.packedTotal = it.stored+it.toOrder;
     it.floorWip    = it.cut - it.packedTotal;      // total still open, anywhere
-    it.stockBal    = it.stored - it.stockOut;
+    it.stockBal    = it.stored - it.stockOut - it.dispRack;
+    it.orderAwait  = it.toOrder - it.dispOrder;       // packed for order, not yet dispatched
+    it.ready       = Math.max(0,it.orderAwait) + Math.max(0,it.stockBal);
     it.withVendor  = it.sent - it.received;        // sitting at a job worker
     it.inFactory   = it.floorWip - it.withVendor;  // physically on your premises
-    it.active      = it.floorWip>0 || it.stockBal>0 || it.withVendor>0;
+    it.active      = it.floorWip>0 || it.stockBal>0 || it.withVendor>0 || it.orderAwait>0;
   }
   for(const w in money) money[w].balance = money[w].charges - money[w].paid;
   return {items, people, vendors, money, workers:[...workers].sort((a,b)=>a.localeCompare(b))};
@@ -340,6 +448,7 @@ function itemList(){
 function problems(){
   const out=[];
   for(const it of Object.values(S.items)){
+    if(it.orderAwait<0) out.push({item:it.code, t:'Dispatched '+fmt(-it.orderAwait)+' more straight-to-order pieces than were packed for order.'});
     if(it.stockBal<0) out.push({item:it.code, t:'Rack balance is negative ('+fmt(it.stockBal)+'). More was taken out than packed in.'});
     if(it.floorWip<0) out.push({item:it.code, t:'Packed qty is higher than cut qty by '+fmt(-it.floorWip)+'. A cutting entry is probably missing.'});
     if(it.withVendor<0) out.push({item:it.code, t:'Received '+fmt(-it.withVendor)+' more than was sent out. Check the sending entries.'});
@@ -354,8 +463,9 @@ function problems(){
              after one permission grant, reopened automatically next launch.
    Layer 3 : rolling snapshots + manual export for browsers without layer 2.
 ------------------------------------- */
-const LS_KEY='harsha_factory_os_v1';
-const LS_SNAP='harsha_factory_os_snaps';
+const LS_KEY=CUTTER?'harsha_factory_os_cutter_v1':'harsha_factory_os_v1';
+const LS_SNAP=CUTTER?'harsha_factory_os_cutter_snaps':'harsha_factory_os_snaps';
+const RT_KEY=CUTTER?'sb_rt_cutter':'sb_rt';
 const canFS = typeof window.showSaveFilePicker === 'function';
 
 function idb(){
@@ -378,8 +488,22 @@ function setStore(kind,txt){
   dot.className='dot '+kind; t.textContent=txt;
 }
 function saveLocal(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
-  catch(e){ toast('Browser storage is full. Export a backup now.','bad',9000); return false; }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); STORE_OK=true; return true; }
+  catch(e){
+    STORE_OK=false;
+    // Storage is the last line of defence. If it fails, say so and do not stop.
+    try{ localStorage.removeItem(LS_SNAP); localStorage.setItem(LS_KEY, JSON.stringify(DB)); STORE_OK=true; return true; }catch(e2){}
+    banner('This browser cannot save any more. Your entries are only in memory and will be lost if this page closes. Open Backup &amp; data and save a copy NOW.', 'bad');
+    return false;
+  }
+}
+let STORE_OK=true;
+function banner(msg, kind){
+  let b=document.getElementById('alertbar');
+  if(!b){ b=document.createElement('div'); b.id='alertbar'; b.className='offbar'; document.body.appendChild(b); }
+  b.style.background = kind==='bad' ? 'var(--bad)' : 'var(--warn)';
+  b.style.bottom='0'; b.classList.remove('hidden');
+  b.innerHTML=msg+' <button class="link" style="color:#fff" onclick="this.parentNode.classList.add(\'hidden\')">hide</button>';
 }
 function snapshot(){
   try{
@@ -466,16 +590,25 @@ function migrate(d){
   const out=Object.assign(blankDB(), d);
   out.staff=Array.isArray(d.staff)?d.staff:[];
   out.deleted=Array.isArray(d.deleted)?d.deleted:[];
-  out.sync=Object.assign({url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',auto:false,mode:'local'}, d.sync||{});
+  out.sync=Object.assign({url:'',key:'',email:'',device:'',lastPush:'',lastPull:'',lastSchedPush:'',auto:false,mode:'local'}, d.sync||{});
+  out.schedules=Array.isArray(d.schedules)?d.schedules:[];
+  out.deletedSchedules=Array.isArray(d.deletedSchedules)?d.deletedSchedules:[];
+  out.parts=(d.parts&&typeof d.parts==='object')?d.parts:{};
+  out.settings=Object.assign({}, d.settings||{});
   out.rates=(d.rates&&typeof d.rates==='object')?d.rates:{};
   out.ledger=(d.ledger||[]).map(e=>Object.assign({
     id:uid(), ts:new Date().toISOString(), stage:'cutting', item:'', worker:'',
-    qty:0, qty2:0, checkQty:'', rack:'', challan:'', rate:0, rejected:0, amount:0, note:'', voided:false
+    qty:0, qty2:0, checkQty:'', rack:'', challan:'', rate:0, rejected:0, amount:0, source:'', origin:'', note:'', voided:false
   }, e));
   return out;
 }
 async function boot(){
-  const linked = await restoreLink();
+  if(CUTTER){
+    document.body.classList.add('cutter');
+    const ml=document.querySelector('link[rel=manifest]'); if(ml) ml.href='manifest-cutter.webmanifest';
+    document.title='Cutting \u2014 Factory OS';
+  }
+  const linked = CUTTER ? false : await restoreLink();
   let fromFile=false;
   if(linked) fromFile = await loadFromFile();
   let local=null;
@@ -483,6 +616,13 @@ async function boot(){
   if(fromFile && local && local.lastSaved && (!DB.lastSaved || local.lastSaved>DB.lastSaved)){
     if(confirm('This browser holds newer work than the linked file.\n\nBrowser: '+dt(local.lastSaved)+' ('+local.ledger.length+' entries)\nFile: '+(DB.lastSaved?dt(DB.lastSaved):'unknown')+' ('+DB.ledger.length+' entries)\n\nUse the browser copy?')) DB=local;
   } else if(!fromFile && local){ DB=local; }
+  if(CUTTER){
+    const m=location.hash.match(/setup=([^&]+)/);
+    if(m){ try{ const s=JSON.parse(atob(decodeURIComponent(m[1]))); if(s.u&&s.k){ DB.sync.url=String(s.u).replace(/\/+$/,''); DB.sync.key=String(s.k); } }catch(e){}
+      history.replaceState(null,'',location.pathname); }
+    if(sbOn()) DB.sync.mode='cloud';
+    saveLocal();
+  } else if(schedules().length) route='schedule';
   recompute();
   if(fileHandle) setStore('live', fileHandle.name+' · linked');
   else if(!window.__pendingHandle) setStore('mem', canFS?'Browser only — link a file':'Browser only');
@@ -494,7 +634,7 @@ async function boot(){
 
 /* ---------- 5. WRITE OPERATIONS ---------- */
 function addEvent(ev){
-  DB.ledger.push(Object.assign({id:uid(),voided:false,createdAt:new Date().toISOString()},ev));
+  DB.ledger.push(Object.assign({id:uid(),voided:false,createdAt:new Date().toISOString(),origin:deviceName()},ev));
   DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
   recompute(); snapshot(); touch();
 }
@@ -530,7 +670,7 @@ function validate(v){
     return {errs,warns};
   }
   if(!v.item) errs.push('Item code is required.');
-  if(v.stage!=='stockout' && !v.worker) errs.push(STAGES[v.stage].who+' is required.');
+  if(v.stage!=='stockout' && v.stage!=='dispatch' && !v.worker) errs.push(STAGES[v.stage].who+' is required.');
   const qTotal = (v.stage==='packed') ? num(v.qty)+num(v.qty2) : num(v.qty);
   if(!(qTotal>0)) errs.push(v.stage==='packed'
     ? 'Enter a quantity in at least one box \u2014 to rack, straight to order, or split between the two.'
@@ -540,6 +680,7 @@ function validate(v){
 
   const it = S.items[v.item];
   if(!it){
+    if(v.stage==='dispatch'){ errs.push('Nothing has been packed for '+v.item+' yet.'); return {errs,warns}; }
     if(v.stage!=='cutting') warns.push('“'+v.item+'” is a brand new code and the first entry is not Cutting. Floor balance will read negative until cutting is logged.');
     return {errs,warns};
   }
@@ -561,6 +702,10 @@ function validate(v){
   if(v.stage==='stockout' && v.qty>it.stockBal)
     errs.push('Rack holds '+fmt(it.stockBal)+' pcs of '+v.item+'. You cannot issue '+fmt(v.qty)+'. Tick Force to override.');
 
+  if(v.stage==='dispatch'){
+    const av=v.source==='rack'?it.stockBal:it.orderAwait;
+    if(v.qty>av) errs.push('Only '+fmt(Math.max(0,av))+' pcs of '+v.item+(v.source==='rack'?' on the rack.':' packed straight to order and waiting.')+' Tick Force to override.');
+  }
   const cutoff=Date.now()-90000;
   const dup=DB.ledger.find(e=>!e.voided&&e.stage===v.stage&&e.item===v.item&&e.worker===v.worker&&num(e.qty)===v.qty&&new Date(e.createdAt||e.ts).getTime()>cutoff);
   if(dup) warns.push('An identical entry was logged less than 2 minutes ago. Submit again only if this is a second batch.');
@@ -645,7 +790,9 @@ const workerOptions = ()=>S.workers.map(w=>({v:w, meta:''}));
 
 /* ---------- 8. ROUTER ---------- */
 const VIEWS={
+  schedule:{name:'Schedule',         render:vSchedule},
   log     :{name:'Log factory work', render:vLog},
+  dispatch:{name:'Dispatch',         render:vDispatch},
   floor   :{name:'Factory floor',    render:vFloor},
   stock   :{name:'Rack stock',       render:vStock},
   people  :{name:'Worker record',    render:vPeople},
@@ -656,7 +803,7 @@ const VIEWS={
   cloud   :{name:'Cloud sync',       render:vCloud}
 };
 const NAV=[
-  {head:'Factory process', keys:['log','floor','stock','people']},
+  {head:'Factory process', keys:['schedule','log','dispatch','floor','stock','people']},
   {head:'Job work',        keys:['job','ledger']},
   {head:'Everything else', keys:['records','data','cloud']}
 ];
@@ -668,7 +815,12 @@ function openLines(){
 }
 function render(){
   recompute();
+  hideHC();
+  if(CUTTER){ document.getElementById('view').innerHTML=vCutter(); afterCutter(); return; }
+  const od=schedules().length?openDerived():null;
   const counts={
+    schedule:od?od.urgent:0,
+    dispatch:Object.values(S.items).filter(i=>i.ready>0).length,
     floor  :Object.values(S.items).filter(i=>i.inFactory>0).length,
     stock  :Object.values(S.items).filter(i=>i.stockBal>0).length,
     ledger :openLines(),
@@ -688,6 +840,8 @@ function render(){
   if(route==='records') afterRecords();
   if(route==='data')    afterData();
   if(route==='cloud')   afterCloud();
+  if(route==='schedule') afterSchedule();
+  if(route==='dispatch') afterDispatch();
 }
 
 /* ---------- 9. VIEW: FACTORY WORK ---------- */
@@ -754,9 +908,12 @@ function liveCheck(){
   const v=readForm(), box=document.getElementById('live'), hint=document.getElementById('itemHint');
   if(hint){
     const it=S.items[v.item];
-    hint.textContent = !v.item ? '' : it
+    const od=v.item&&schedules().length?openDerived():null, sr=od&&od.rows.find(x=>x.code===v.item);
+    hint.textContent = (!v.item ? '' : it
       ? 'In factory '+fmt(it.inFactory)+' \u00b7 at job work '+fmt(it.withVendor)+' \u00b7 on rack '+fmt(it.stockBal)
-      : 'New item code \u2014 will be created on save';
+      : 'New item code \u2014 will be created on save')+
+      (sr ? ' \u2014 '+monthShort(od.s.month)+' schedule: '+fmt(sr.total)+' required \u00b7 '+fmt(Math.max(0,sr.remaining))+' left to pack \u00b7 '+fmt(sr.toCut)+' left to cut'
+          : (v.item&&od ? ' \u2014 not on the '+monthShort(od.s.month)+' schedule' : ''));
   }
   if(!box) return;
   const qTotal = (v.stage==='packed') ? num(v.qty)+num(v.qty2) : num(v.qty);
@@ -1256,13 +1413,13 @@ function vRecords(){
   let rows=DB.ledger.slice().reverse();
   if(f.stage&&f.stage!=='all') rows=rows.filter(e=>e.stage===f.stage);
   if(f.q){ const q=f.q.toLowerCase();
-    rows=rows.filter(e=>(e.item+' '+e.worker+' '+(e.note||'')).toLowerCase().includes(q)); }
+    rows=rows.filter(e=>(e.item+' '+e.worker+' '+(e.note||'')+' '+(e.challan||'')).toLowerCase().includes(q)); }
   const shown=rows.slice(0,400);
   return '<h1>Records &amp; corrections</h1><p class="sub">This is the only place data actually lives. Fix a number here and every screen in the app corrects itself.</p>'+
   '<div class="filters">'+
     '<label class="f"><span class="lbl">Search</span><input type="text" id="rq" value="'+esc(f.q||'')+'" placeholder="Item, name or note"></label>'+
     '<label class="f"><span class="lbl">Stage</span><select id="rs"><option value="all">All stages</option>'+
-      ORDER.concat(['payment']).map(k=>'<option value="'+k+'" '+(f.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
+      ORDER.concat(['dispatch','payment']).map(k=>'<option value="'+k+'" '+(f.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
     '<button class="btn alt sm" id="csvLedger">Download all as CSV</button>'+
     '<button class="btn alt sm" id="openSearch">Open full search</button>'+
   '</div>'+
@@ -1302,12 +1459,13 @@ function editCard(id){
   const e=DB.ledger.find(x=>x.id===id); if(!e) return;
   modal('<h3>Edit entry</h3><p class="sub">Changing this rewrites every total that depends on it.</p>'+
     '<div class="fields">'+
-    '<label class="f"><span class="lbl">Stage</span><select id="e_stage">'+ORDER.concat(['payment']).map(k=>'<option value="'+k+'" '+(e.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
+    '<label class="f"><span class="lbl">Stage</span><select id="e_stage">'+ORDER.concat(['dispatch','payment']).map(k=>'<option value="'+k+'" '+(e.stage===k?'selected':'')+'>'+STAGES[k].label+'</option>').join('')+'</select></label>'+
     '<label class="f"><span class="lbl">Item code</span><input type="text" id="e_item" value="'+esc(e.item)+'"></label>'+
     '<label class="f"><span class="lbl">Person</span><input type="text" id="e_worker" value="'+esc(e.worker||'')+'"></label>'+
     '<label class="f"><span class="lbl">Quantity</span><input type="number" step="any" id="e_qty" value="'+esc(e.qty)+'"></label>'+
     '<label class="f"><span class="lbl">Straight to order</span><input type="number" step="any" id="e_qty2" value="'+esc(num(e.qty2))+'"></label>'+
     '<label class="f"><span class="lbl">Rack</span><input type="text" id="e_rack" value="'+esc(e.rack||'')+'"></label>'+
+    '<label class="f"><span class="lbl">Dispatch from</span><select id="e_src"><option value="order"'+(e.source!=='rack'?' selected':'')+'>Straight to order</option><option value="rack"'+(e.source==='rack'?' selected':'')+'>Rack</option></select></label>'+
     '<label class="f"><span class="lbl">Challan no.</span><input type="text" id="e_challan" value="'+esc(e.challan||'')+'"></label>'+
     '<label class="f"><span class="lbl">Rate per piece</span><input type="number" step="any" id="e_rate" value="'+esc(num(e.rate)||'')+'"></label>'+
     '<label class="f"><span class="lbl">Rejected qty</span><input type="number" step="any" id="e_rej" value="'+esc(num(e.rejected)||'')+'"></label>'+
@@ -1335,14 +1493,27 @@ function editCard(id){
     editEvent(id,{stage:g('e_stage'), item:code(g('e_item')), worker:norm(g('e_worker')),
       qty:num(g('e_qty')), qty2:num(g('e_qty2')), rack:norm(g('e_rack')),
       challan:norm(g('e_challan')), rate:num(g('e_rate')),
-      rejected:num(g('e_rej')), amount:num(g('e_amt')),
+      rejected:num(g('e_rej')), amount:num(g('e_amt')), source:g('e_src'),
       note:norm(g('e_note')), ts:new Date(g('e_ts')).toISOString()});
     closeModal(); render(); toast('Entry updated. All totals rebuilt.');
   };
 }
+function schedHistoryHTML(c){
+  const H=historyFor(c).reverse(); if(!H.length) return '';
+  return '<h2 style="margin-top:16px">Schedule history</h2><table><thead><tr><th>Month</th><th class="n">Required</th><th class="n">Done</th><th class="n">Dispatched</th><th>Result</th></tr></thead><tbody>'+
+    H.map(x=>{ const r=x.r; return '<tr><td><span class="hchip" style="--mc:'+monthColor(x.d.s.month)+'">'+monthLabel(x.d.s.month)+'</span></td>'+
+      '<td class="n">'+fmt(r.total)+'</td><td class="n">'+fmt(r.done)+'</td><td class="n">'+fmt(r.dispatched)+'</td><td>'+statusChip(r,monthColor(x.d.s.month))+'</td></tr>'; }).join('')+'</tbody></table>';
+}
 function itemCard(c){
   const it=S.items[c];
-  if(!it){ toast('No entries yet for '+c,'warn'); return; }
+  const sl=sldFor(c), mdl=modelFor(c);
+  if(!it){
+    modal('<h3>'+esc(c)+'</h3><p class="sub">'+esc(mdl||'')+(sl.length?' \u00b7 SLD '+sl.map(esc).join(', '):'')+' \u00b7 no factory entries yet</p>'+
+      schedHistoryHTML(c)+'<div class="row noprint" style="margin-top:16px"><button class="btn alt" data-logthis="'+esc(c)+'">Log work on this item</button>'+
+      '<span style="flex:1"></span><button class="btn alt" onclick="closeModal()">Close</button></div>');
+    const lg=document.querySelector('[data-logthis]'); if(lg) lg.onclick=()=>{ ui.lastItem=c; closeModal(); go('log'); };
+    return;
+  }
   const evs=DB.ledger.filter(e=>e.item===c).sort((a,b)=>b.ts.localeCompare(a.ts));
   const done=it.cut>0?Math.min(100,Math.round(it.packedTotal/it.cut*100)):0;
 
@@ -1357,7 +1528,7 @@ function itemCard(c){
     if(e.stage==='sending') r.sent+=num(e.qty); else r.rec+=num(e.qty);
     if(!r.last||e.ts>r.last) r.last=e.ts; });
 
-  modal('<h3>'+esc(c)+'</h3><p class="sub">'+(it.active?'Live job':'Closed')+' \u00b7 opened '+dOnly(it.first)+
+  modal('<h3>'+esc(c)+'</h3>'+((mdl||sl.length)?'<p class="sub" style="margin:0">'+esc(mdl)+(sl.length?' \u00b7 SLD '+sl.map(esc).join(', '):'')+'</p>':'')+'<p class="sub">'+(it.active?'Live job':'Closed')+' \u00b7 opened '+dOnly(it.first)+
       ' \u00b7 last moved '+dOnly(it.last)+' \u00b7 '+it.events+' entries \u00b7 '+done+'% packed</p>'+
     rail(it)+'<div class="railkey">'+ORDER.map(k=>'<b>'+STAGES[k].short+'</b>').join('')+'</div>'+
 
@@ -1380,7 +1551,9 @@ function itemCard(c){
       '<div><b>Packed to rack</b><span>'+fmt(it.stored)+'</span></div>'+
       '<div><b>Straight to order</b><span>'+fmt(it.toOrder)+'</span></div>'+
       '<div><b>Issued from rack</b><span>'+fmt(it.stockOut)+'</span></div>'+
-    '</div>'+
+      '<div><b>Dispatched</b><span>'+fmt(it.dispatched)+'</span></div>'+
+      '<div><b>Ready to dispatch</b><span>'+fmt(it.ready)+'</span></div>'+
+    '</div>'+schedHistoryHTML(c)+
 
     (Object.keys(byWorker).length
       ? '<h2>Who worked on it</h2><table><thead><tr><th>Worker</th><th class="n">Cutting</th><th class="n">Prework</th><th class="n">Tested</th><th class="n">Packed</th></tr></thead><tbody>'+
@@ -1424,7 +1597,13 @@ function searchAll(q){
   if(!q) return out;
   const hit=(s)=>(s||'').toString().toLowerCase().indexOf(q)!==-1;
 
-  itemList().forEach(i=>{ if(!hit(i.code)) return;
+  const viaSld={}; Object.keys(sldIndex()).forEach(s=>{ if(hit(s)) viaSld[sldIndex()[s]]=s; });
+  if(schedules().length){ const od=openDerived(); let n=0;
+    od.rows.forEach(r=>{ if(n>=12) return; if(!(hit(r.code)||hit(r.model)||viaSld[r.code]||sldFor(r.code).some(hit))) return; n++;
+      out.push({grp:'Schedule \u00b7 '+monthLabel(od.s.month), nm:r.code, go:'open in schedule',
+        ds:(r.model?r.model+' \u00b7 ':'')+schLine(r),
+        act:()=>{ const st=schState(); st.month=od.s.month; st.q=r.code; st.status='all'; st.open=od.s.month+'|'+r.code; go('schedule'); }}); }); }
+  itemList().forEach(i=>{ if(!hit(i.code)&&!viaSld[i.code]) return;
     out.push({grp:'Items', nm:i.code, go:'open item',
       ds:(i.active?'Live':'Closed')+' \u00b7 in factory '+fmt(i.inFactory)+' \u00b7 at job work '+fmt(i.withVendor)+' \u00b7 rack '+fmt(i.stockBal),
       act:()=>itemCard(i.code)}); });
@@ -1489,6 +1668,14 @@ function searchModal(seed){
 }
 
 /* ---------- 15. VIEW: DATA ---------- */
+function snapCard(){
+  const snaps=(()=>{try{return JSON.parse(localStorage.getItem(LS_SNAP)||'[]')}catch(e){return[]}})();
+  return '<div class="card"><h2>Restore an earlier state</h2>'+
+   '<p class="sub">Automatic snapshots kept inside this browser. Use one if entries have gone missing or an edit went wrong.</p>'+
+   (snaps.length? '<table><tbody>'+snaps.map((s,i)=>'<tr><td>'+dt(s.at)+'</td><td class="n">'+s.n+' entries</td>'+
+     '<td style="text-align:right"><button class="link" data-snap="'+i+'">restore this</button></td></tr>').join('')+'</tbody></table>'
+    : '<p class="sub">No snapshots yet.</p>')+'</div>';
+}
 function vData(){
   const snaps=(()=>{try{return JSON.parse(localStorage.getItem(LS_SNAP)||'[]')}catch(e){return[]}})();
   if(cloudPrimary()){
@@ -1503,6 +1690,7 @@ function vData(){
     '<div class="card"><h2>Bring in the Google Sheet</h2>'+
      '<p class="sub">Export the <b>Account_Log</b> tab as CSV, then load it here. It will sync up like any other entry.</p>'+
      '<input type="file" id="d_csv" accept=".csv,text/csv"></div>'+
+    snapCard()+
     '<div class="card"><h2>Danger zone</h2><div class="row">'+
      '<button class="btn alt sm" id="d_purge">Delete all cancelled entries</button>'+
      '<button class="btn danger sm" id="d_wipe">Erase everything on this device</button></div>'+
@@ -1633,11 +1821,11 @@ function importCSV(file){
 function toCSV(rows){ return rows.map(r=>r.map(c=>{
   const s=(c==null?'':String(c)); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')).join('\n'); }
 function exportLedgerCSV(){
-  const rows=[['Date','Track','Stage','Item Code','Person','Qty','Straight to order','Rejected','Challan','Rate','Amount paid','Rack','Note','Cancelled']];
+  const rows=[['Date','Track','Stage','Item Code','SLD No','Person','Qty','Straight to order','Rejected','Challan','Dispatch from','Rate','Amount paid','Rack','Note','Cancelled']];
   DB.ledger.forEach(e=>rows.push([new Date(e.ts).toLocaleString('en-IN'),
-    e.stage==='payment'?'Payment':(JOB_STAGES.includes(e.stage)?'Job work':'Factory'),
-    STAGES[e.stage].label,e.item,e.worker,e.qty,e.qty2||0,e.rejected||0,
-    e.challan||'',e.rate||'',e.amount||0,e.rack||'',e.note||'',e.voided?'yes':'']));
+    e.stage==='payment'?'Payment':(e.stage==='dispatch'?'Dispatch':(JOB_STAGES.includes(e.stage)?'Job work':'Factory')),
+    STAGES[e.stage].label,e.item,sldFor(e.item).join(' '),e.worker,e.qty,e.qty2||0,e.rejected||0,
+    e.challan||'',e.stage==='dispatch'?(e.source==='rack'?'rack':'order'):'',e.rate||'',e.amount||0,e.rack||'',e.note||'',e.voided?'yes':'']));
   download('factory-records-'+stamp()+'.csv',toCSV(rows),'text/csv');
 }
 
@@ -1647,7 +1835,7 @@ function exportLedgerCSV(){
    other devices' events down. Offline simply means the push fails and the
    rows stay marked dirty until the line comes back.
    ========================================================================= */
-let SB = { token:'', refresh:'', expires:0, busy:false, lastErr:'', timer:null, pending:null, refreshing:null };
+let SB = { token:'', refresh:'', expires:0, busy:false, lastErr:'', timer:null, pending:null, nag:null, refreshing:null, reconciled:false };
 
 function sbCfg(){ return DB.sync||{}; }
 /* Cloud primary: Supabase is the record. Local storage is only the write
@@ -1659,6 +1847,12 @@ function pushSoon(){
   const n=dirtyEvents().length;
   if(n) cloudStatus('mem', n+' waiting');
   SB.pending=setTimeout(()=>sbSync(true), 1200);
+  clearTimeout(SB.nag);
+  SB.nag=setTimeout(()=>{
+    const left=dirtyEvents().length;
+    if(left) banner('<b>'+left+' entries have not reached Supabase.</b> They exist only on this computer. Open Cloud sync and fix the connection before closing this page.','bad');
+    else { const b=document.getElementById('alertbar'); if(b) b.classList.add('hidden'); }
+  }, 20000);
 }
 function sbOn(){ const c=sbCfg(); return !!(c.url && c.key); }
 function sbBase(){ return (sbCfg().url||'').replace(/\/+$/,''); }
@@ -1736,9 +1930,9 @@ async function sbRefresh(){
 }
 /* The refresh token lives in localStorage so the session survives closing the
    browser. It is scoped to this origin and grants nothing without the anon key. */
-function writeRT(t){ try{ localStorage.setItem('sb_rt', t); }catch(e){} }
-function readRT(){ try{ return localStorage.getItem('sb_rt')||''; }catch(e){ return ''; } }
-function clearRT(){ try{ localStorage.removeItem('sb_rt'); }catch(e){} }
+function writeRT(t){ try{ localStorage.setItem(RT_KEY, t); }catch(e){} }
+function readRT(){ try{ return localStorage.getItem(RT_KEY)||''; }catch(e){ return ''; } }
+function clearRT(){ try{ localStorage.removeItem(RT_KEY); }catch(e){} }
 function sessionAlive(){ return !!SB.token && (!SB.expires || Date.now() < SB.expires-60000); }
 /* Restore a previous session before the first render, so the app never shows a
    sign-in form to somebody who is already signed in. */
@@ -1756,7 +1950,8 @@ function sbRow(e){
 }
 function dirtyEvents(){
   const since=sbCfg().lastPush||'';
-  return DB.ledger.filter(e=>rev(e)>since);
+  const l=DB.ledger.filter(e=>rev(e)>since);
+  return CUTTER ? l.filter(e=>e.stage==='cutting'&&e.origin===deviceName()) : l;
 }
 async function sbDeleteRemote(){
   const ids=(DB.deleted||[]).filter(Boolean);
@@ -1770,7 +1965,7 @@ async function sbDeleteRemote(){
   return true;
 }
 async function sbPush(){
-  if(!(await sbDeleteRemote())) return {ok:false,sent:0};
+  if(!CUTTER && !(await sbDeleteRemote())) return {ok:false,sent:0};
   const rows=dirtyEvents();
   const meta=[{key:'rates',data:DB.rates||{},rev:new Date().toISOString(),device:deviceName()},
               {key:'staff',data:DB.staff||[],rev:new Date().toISOString(),device:deviceName()}];
@@ -1784,12 +1979,38 @@ async function sbPush(){
     if(!res.ok){ SB.lastErr='Push failed ('+res.status+'): '+(await res.text()).slice(0,200); return {ok:false,sent:sent}; }
     sent+=chunk.length;
   }
-  const mres=await sbFetch('/rest/v1/factory_meta',{
-    method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
-    body:JSON.stringify(meta)});
-  if(!mres.ok){ SB.lastErr='Meta push failed ('+mres.status+')'; return {ok:false,sent:sent}; }
+  if(!CUTTER){
+    const mres=await sbFetch('/rest/v1/factory_meta',{
+      method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(meta)});
+    if(!mres.ok){ SB.lastErr='Meta push failed ('+mres.status+')'; return {ok:false,sent:sent}; }
+  }
   DB.sync.lastPush=new Date().toISOString();
   return {ok:true,sent:sent};
+}
+async function sbPullAll(){
+  /* Full reconcile: brings back anything missing locally, whatever the cause.
+     Never removes local rows, so an entry that has not yet been pushed is safe. */
+  let page=0, added=0;
+  const byId={}; DB.ledger.forEach(e=>byId[e.id]=e);
+  while(page<60){
+    const res=await sbFetch('/rest/v1/factory_events?select=id,rev,data&order=id.asc&limit=1000&offset='+(page*1000));
+    if(!res.ok){ SB.lastErr='Full pull failed ('+res.status+')'; return {ok:false,added:added}; }
+    const rows=await res.json();
+    if(!rows.length) break;
+    rows.forEach(r=>{
+      const inc=r.data; if(!inc||!inc.id) return;
+      if((DB.deleted||[]).indexOf(inc.id)!==-1) return;
+      const cur=byId[inc.id];
+      if(!cur){ DB.ledger.push(inc); byId[inc.id]=inc; added++; }
+      else if((r.rev||'')>rev(cur)) Object.assign(cur,inc);
+    });
+    if(rows.length<1000) break;
+    page++;
+  }
+  DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
+  await sbPullSchedules(true);
+  return {ok:true,added:added};
 }
 async function sbPull(){
   const since=sbCfg().lastPull||'1970-01-01T00:00:00Z';
@@ -1812,7 +2033,8 @@ async function sbPull(){
     if(rows.length<500) break;
     page++;
   }
-  const mres=await sbFetch('/rest/v1/factory_meta?select=key,data,rev');
+  const sch=await sbPullSchedules(); updated+=sch.changed||0;
+  const mres=CUTTER?{ok:false}:await sbFetch('/rest/v1/factory_meta?select=key,data,rev');
   if(mres.ok){
     const m=await mres.json();
     m.forEach(r=>{
@@ -1837,7 +2059,16 @@ async function sbSync(quiet){
       if(!ok) throw new Error('Your saved session has expired. Sign in once more on the Cloud sync screen.');
     }
     const push=await sbPush(); if(!push.ok) throw new Error(SB.lastErr);
-    const pull=await sbPull(); if(!pull.ok) throw new Error(SB.lastErr);
+    await sbPushSchedules();   // never blocks ledger sync; a problem shows on the Cloud screen
+    let pull;
+    if(!SB.reconciled){
+      pull=await sbPullAll(); if(!pull.ok) throw new Error(SB.lastErr);
+      SB.reconciled=true;
+      pull.updated=0;
+      if(pull.added) toast(pull.added+' entries were missing on this computer and have been brought back from Supabase.','warn',10000);
+    } else {
+      pull=await sbPull(); if(!pull.ok) throw new Error(SB.lastErr);
+    }
     recompute(); touch();
     const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
     cloudStatus('live','Synced '+t);
@@ -1911,6 +2142,7 @@ function vCloud(){
    '<textarea id="sbsql" rows="10" spellcheck="false" style="font-family:var(--font-data);font-size:.8rem;white-space:pre;overflow:auto">'+esc(SB_SQL)+'</textarea>'+
    '<div class="row" style="margin-top:10px"><button class="btn alt sm" id="sb_copy">Copy the SQL</button></div></div>'+
 
+  rolesCard()+
   '<div class="card"><h2>Step 2 \u00b7 Connect this computer</h2><div class="fields">'+
    '<label class="f"><span class="lbl">Project URL</span><input type="text" id="sb_url" value="'+esc(c.url||'')+'" placeholder="https://abcdefgh.supabase.co"></label>'+
    '<label class="f"><span class="lbl">Anon / publishable key</span><input type="text" id="sb_key" value="'+esc(c.key||'')+'" placeholder="eyJhbGciOi\u2026"><span class="hint">The anon key only. Never paste the service_role key here \u2014 it ignores all security rules.</span></label>'+
@@ -1952,12 +2184,17 @@ function vCloud(){
      stat('Last brought down',c.lastPull?dt(c.lastPull):'never')+
    '</div>'+
    (SB.lastErr?'<div class="msg err"><b>Last error</b><br>'+esc(SB.lastErr)+'</div>':'')+
+   (dirty?'<div class="msg err"><b>'+dirty+' entries are not in Supabase yet.</b> They exist only on this computer. Do not clear this browser until this reads zero.</div>'
+        :'<div class="msg info">Everything on this computer is in Supabase.</div>')+
+   '<div class="row" style="margin-bottom:10px"><button class="btn alt sm" id="sb_full">Fetch everything from Supabase</button>'+
+   '<span class="hint">Use this if entries seem to be missing here.</span></div>'+
    '<div class="row"><button class="btn" id="sb_sync">Sync now</button>'+
    '<label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="sb_auto" style="width:auto" '+(c.auto?'checked':'')+'> Sync automatically every 90 seconds</label>'+
    '<span style="flex:1"></span><button class="btn alt sm" id="sb_reset">Forget the cloud</button></div>'+
    '<p class="hint">Cancel an entry rather than deleting it when sync is on. A cancelled entry travels to the other computers; a deleted one does not, and will come back on the next pull.</p></div>';
 }
 function afterCloud(){
+  afterRoles();
   const g=id=>{const el=document.getElementById(id);return el?el.value:'';};
   document.getElementById('sb_copy').onclick=()=>{
     const t=document.getElementById('sbsql'); t.select();
@@ -2003,15 +2240,1071 @@ function afterCloud(){
     DB.sync.mode=m; touch(); sbAutoStart(); render();
     toast(m==='cloud'?'Supabase is now the record.':'The file on this computer is now the record.');
   });
+  const fl=document.getElementById('sb_full');
+  if(fl) fl.onclick=async()=>{
+    toast('Fetching the full ledger from Supabase\u2026');
+    const r=await sbPullAll();
+    if(!r.ok) return toast(SB.lastErr||'Could not fetch.','bad',9000);
+    recompute(); touch(); render();
+    toast(r.added? r.added+' missing entries were restored.' : 'Nothing was missing \u2014 this computer already had everything.');
+  };
   document.getElementById('sb_sync').onclick=()=>sbSync(false);
   document.getElementById('sb_auto').onchange=e=>{ DB.sync.auto=e.target.checked; touch(); sbAutoStart(); };
   document.getElementById('sb_reset').onclick=()=>{
     if(!confirm('Disconnect from Supabase? Your local data is untouched.')) return;
     DB.sync={url:'',key:'',email:'',device:DB.sync.device,lastPush:'',lastPull:'',auto:false,mode:'local'};
-    SB.token=''; SB.refresh=''; try{localStorage.removeItem('sb_rt');}catch(e){}
+    SB.token=''; SB.refresh=''; clearRT();
     touch(); sbAutoStart(); render(); toast('Disconnected.');
   };
 }
+
+/* =========================================================================
+   19. PART NUMBERS · SCHEDULES · DISPATCH · CUTTER
+   The schedule is the customer's target for a month. Progress against it is
+   never stored: it is derived from the same ledger as every other screen.
+   ========================================================================= */
+const MONTH_COLORS=['#C0582B','#8E3B8C','#4E8A2E','#B8860B','#2B7A8C','#A83A4A',
+                    '#6B7A1F','#7A4FB0','#B5652E','#B04A7A','#1D9E75','#7F77DD'];
+const C_MAKING='#378ADD', C_SUPPLIED='#B4B2A9', C_DISP='#2F3E5C';
+function monthColor(mk){ const m=+String(mk||'').split('-')[1]; return MONTH_COLORS[(m-1+12)%12]||'#59606A'; }
+function monthShort(mk){ const p=String(mk).split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-IN',{month:'short'}); }
+const BRANDS=[['Hero',/hero/i],['Bajaj',/bajaj/i],['TVS',/\btvs\b/i],['Honda',/honda/i],['Suzuki',/suzuki/i],
+              ['Yamaha',/yamaha/i],['Royal Enfield',/enfield|\bbullet\b|^\s*re\b/i],['Mahindra',/mahindra/i]];
+function brandOf(model){ const s=String(model||''); for(const b of BRANDS) if(b[1].test(s)) return b[0]; return 'Other'; }
+function codeOf(v){
+  if(v==null) return '';
+  if(typeof v==='number'){ if(!isFinite(v)) return ''; v=String(v); }
+  return code(v);
+}
+function dateInput(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function dateFromInput(s){ const p=String(s||'').split('-').map(Number); if(p.length<3||!p[0]) return null; return new Date(p[0],p[1]-1,p[2]).toISOString(); }
+
+/* ---------- 19a. Part number master: SLD ↔ Harsha ---------- */
+function parts(){ if(!DB.parts||typeof DB.parts!=='object') DB.parts={}; return DB.parts; }
+let _sldIdx=null;
+function sldIndex(){
+  if(_sldIdx) return _sldIdx;
+  const m={}, P=parts();
+  for(const h in P) (P[h].sld||[]).forEach(s=>{ m[s]=h; });
+  return (_sldIdx=m);
+}
+function partsChanged(){ _sldIdx=null; DB.partsRev=new Date().toISOString(); }
+function linkPart(harsha, sld, extra){
+  harsha=codeOf(harsha); sld=codeOf(sld);
+  if(!harsha||harsha==='0') return false;
+  const P=parts(), p=P[harsha]||(P[harsha]={sld:[],model:'',rate:0});
+  if(!Array.isArray(p.sld)) p.sld=[];
+  let changed=false;
+  if(sld && sld!=='0' && p.sld.indexOf(sld)===-1){
+    const prev=sldIndex()[sld];      // one SLD number belongs to one Harsha code
+    if(prev && prev!==harsha && P[prev]) P[prev].sld=P[prev].sld.filter(x=>x!==sld);
+    p.sld.push(sld); changed=true; _sldIdx=null;
+  }
+  if(extra){
+    if(extra.model && !p.model){ p.model=norm(extra.model); changed=true; }
+    if(extra.rate && !p.rate){ p.rate=num(extra.rate); changed=true; }
+  }
+  return changed;
+}
+function unlinkPart(harsha, sld){
+  const p=parts()[harsha]; if(!p) return;
+  p.sld=(p.sld||[]).filter(x=>x!==sld); partsChanged();
+}
+function sldFor(h){ const p=parts()[h]; return p&&Array.isArray(p.sld)?p.sld:[]; }
+function modelFor(h){
+  const p=parts()[h]; if(p&&p.model) return p.model;
+  const l=schedules(); for(let i=l.length-1;i>=0;i--){ const r=l[i].rows.find(x=>x.code===h); if(r&&r.model) return r.model; }
+  return '';
+}
+function knownCodes(){
+  const s=new Set(Object.keys(parts()));
+  Object.keys(S.items).forEach(c=>s.add(c));
+  schedules().forEach(x=>x.rows.forEach(r=>s.add(r.code)));
+  return [...s].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+}
+function mergeParts(inc){
+  let localExtra=false; const P=parts(), seen={};
+  for(const h in inc){ seen[h]=1; const r=inc[h]||{}; (r.sld||[]).forEach(s=>linkPart(h,s)); linkPart(h,'',{model:r.model,rate:r.rate}); }
+  for(const h in P){ if(!seen[h]) { localExtra=true; continue; }
+    const remote=(inc[h].sld||[]); if((P[h].sld||[]).some(s=>remote.indexOf(s)===-1)) localExtra=true; }
+  _sldIdx=null; return localExtra;
+}
+
+/* ---------- 19b. Reading spreadsheets ---------- */
+let _xlsxP=null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(_xlsxP) return _xlsxP;
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+              'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+  _xlsxP=new Promise((res,rej)=>{
+    let i=0;
+    const next=()=>{
+      if(i>=urls.length){ _xlsxP=null; return rej(new Error('Could not load the Excel reader. Check the internet connection, or save the sheet as CSV and import that.')); }
+      const s=document.createElement('script'); s.src=urls[i++];
+      s.onload=()=>window.XLSX?res(window.XLSX):next(); s.onerror=next;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return _xlsxP;
+}
+/* Turns a workbook into rows of cells. Error cells (#VALUE!) become their text,
+   so they are reported as "not a number" instead of being read as a number. */
+function workbookToAOA(X, wb){
+  let best=null, bestN=-1;
+  wb.SheetNames.forEach(n=>{
+    const ws=wb.Sheets[n];
+    Object.keys(ws).forEach(k=>{ if(k[0]!=='!' && ws[k] && ws[k].t==='e') ws[k]={t:'s', v:ws[k].w||'#ERROR'}; });
+    const a=X.utils.sheet_to_json(ws,{header:1, raw:true, defval:null, blankrows:true});
+    a.rowOffset=ws['!ref']?X.utils.decode_range(ws['!ref']).s.r:0;   // sheet may start below row 1
+    const c=a.filter(r=>r&&r.some(v=>v!=null&&v!=='')).length;
+    if(c>bestN){ bestN=c; best=a; }
+  });
+  return best||[];
+}
+async function readSheetFile(f){
+  if(/\.csv$/i.test(f.name)){
+    const t=await f.text();
+    return csvRows(t).map(r=>r.map(v=>{ const s=String(v).trim(); if(s==='') return null;
+      const n=+s.replace(/,/g,''); return isFinite(n)?n:s; }));
+  }
+  const X=await loadXLSX();
+  const wb=X.read(await f.arrayBuffer(),{type:'array'});
+  return workbookToAOA(X, wb);
+}
+function pickFile(accept){
+  return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept=accept;
+    i.onchange=()=>res(i.files[0]||null); i.click(); });
+}
+
+/* ---------- 19c. Schedule parser (format changes every month) ---------- */
+function hnorm(v){ return String(v==null?'':v).toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim(); }
+function mapColumns(H){
+  const find=(tests,excl)=>{ for(const t of tests) for(let i=0;i<H.length;i++){ const h=H[i];
+      if(!h||(excl&&excl.test(h))) continue; if(t.test(h)) return i; } return -1; };
+  const m={};
+  m.harsha=find([/\bHARSHA\b/],/\d/);
+  m.sld=find([/\bSLD\b/,/^CUSTOMER PART/,/^PART NO\b|^PART NUMBER\b|^PART CODE\b/],/HARSHA|\d/);
+  m.model=find([/^MODEL\b/,/\bMODEL\b/,/DESCRIPTION|ITEM NAME|PRODUCT NAME/]);
+  m.cat=find([/^CATEGORY/]);
+  m.issue=find([/^ISSUE\b|^ISSUED\b/,/SUPPLIED|DISPATCH/]);
+  m.urgent=find([/URGENT/]);
+  m.backlog=find([/BACKLOG/]);
+  m.safety=find([/SAFETY/]);
+  m.rate=find([/\bRATE\b|PRICE/]);
+  m.onHand=find([/ON HAND/]);
+  m.avgSale=find([/AVG SALE|AVERAGE SALE/]);
+  m.additional=[]; H.forEach((h,i)=>{ if(/^ADDITIONAL\b|^ADDL\b/.test(h)) m.additional.push(i); });
+  const QX=/BACKLOG|SAFETY|ISSUE|SALE|ON HAND|URGENT|RATE|PRICE|AMOUNT|VALUE|^BL$|HARSHA|PART|SLD|MODEL|ADDITIONAL|SR NO|CATEGORY/;
+  const QT=[/^TOTAL SCHEDULE\b/,/^TOTAL REQ/,/^SCHEDULE$/,/^(REQUIREMENT|REQUIRED|REQ)$/,/^TOTAL$/,
+            /^(QTY|QUANTITY|SCH QTY|SCHEDULE QTY|ORDER QTY)$/,/SCHEDULE/,/QTY|QUANTITY|REQUIRE/];
+  const cands=[];
+  QT.forEach(t=>H.forEach((h,i)=>{ if(h&&!QX.test(h)&&t.test(h)&&!cands.some(c=>c.idx===i)) cands.push({idx:i,label:h}); }));
+  m.qtyCandidates=cands; m.total=cands.length?cands[0].idx:-1; m.headers=H;
+  return m;
+}
+function parseScheduleAOA(aoa, opts){
+  opts=opts||{};
+  const rows=aoa||[], sldMap=opts.sldMap||{};
+  let hr=-1, map=null;
+  for(let i=0;i<Math.min(rows.length,60);i++){
+    const m=mapColumns((rows[i]||[]).map(hnorm));
+    if((m.harsha>=0||m.sld>=0) && m.qtyCandidates.length){ hr=i; map=m; break; }
+  }
+  if(hr<0) return {ok:false, error:'No header row found. The sheet needs a part number column (Harsha part no. or SLD part no.) and a quantity column (Total schedule, Schedule, Qty…).'};
+  if(opts.qtyCol!=null && map.qtyCandidates.some(c=>c.idx===opts.qtyCol)) map.total=opts.qtyCol;
+  const off=opts.rowOffset||0;
+  const out={ok:true, headerRow:hr+1+off, map, rows:[], skipped:[], warnings:[], aboveHeader:0, unlinked:[], dupes:0};
+  const cell=(r,i)=> (r&&i>=0) ? r[i] : null;
+  const isBlank=r=>!r||r.every(v=>v==null||String(v).trim()==='');
+  const codeLike=v=>{ const s=codeOf(v); return !!s && s!=='0' && /[0-9]/.test(s) && s.length<=30; };
+  const hasCode=r=>codeLike(cell(r,map.harsha))||codeLike(cell(r,map.sld));
+  const numeric=v=> typeof v==='number' ? isFinite(v)
+    : (v!=null && String(v).trim()!=='' && isFinite(+String(v).replace(/,/g,'').trim()));
+  const toNum=v=> typeof v==='number' ? v : +String(v).replace(/,/g,'').trim();
+  const nOr0=v=> numeric(v)?toNum(v):0;
+  const take=[];
+  for(let i=0;i<hr;i++){ const r=rows[i];   // data rows sitting above the header
+    if(!isBlank(r) && hasCode(r) && numeric(cell(r,map.total)) && toNum(cell(r,map.total))>0) take.push({r,line:i+1+off,above:true}); }
+  for(let i=hr+1;i<rows.length;i++){
+    const r=rows[i];
+    if(isBlank(r)){        // a blank row ends the table unless the same table clearly continues
+      let j=i+1; while(j<rows.length&&isBlank(rows[j])) j++;
+      if(j<rows.length && hasCode(rows[j]) && numeric(cell(rows[j],map.total))){ i=j-1; continue; }
+      break;
+    }
+    take.push({r,line:i+1+off});
+  }
+  const seen={};
+  take.forEach(t=>{
+    const r=t.r, h=codeOf(cell(r,map.harsha)), s=codeOf(cell(r,map.sld));
+    const model=norm(cell(r,map.model)==null?'':cell(r,map.model));
+    const qv=cell(r,map.total);
+    const harsha=(h&&h!=='0')?h:'', sld=(s&&s!=='0')?s:'';
+    const label=harsha||sld||'';
+    if(!numeric(qv)){
+      if(!label && !model) return;   // totals or notes row
+      out.skipped.push({line:t.line, code:label, model, qty:null,
+        why:(qv==null||String(qv).trim()==='')?'No quantity':'Quantity is not a number ('+String(qv).trim()+')'}); return; }
+    const total=toNum(qv);
+    if(!(total>0)){ if(label) out.skipped.push({line:t.line,code:label,model,qty:total,why:'Zero quantity'}); return; }
+    if(!harsha && !sld){ out.skipped.push({line:t.line,code:'',model,qty:total,why:'No part number'}); return; }
+    const resolved=harsha || sldMap[sld] || '';
+    const iv=cell(r,map.issue); let issue=0;
+    if(iv!=null && String(iv).trim()!==''){
+      if(numeric(iv)) issue=toNum(iv);
+      else out.warnings.push('Line '+t.line+' ('+label+'): supplied value "'+String(iv).trim()+'" is not a number, read as 0.');
+    }
+    const row={code:resolved, sld, model, cat:norm(cell(r,map.cat)==null?'':cell(r,map.cat)),
+      rate:nOr0(cell(r,map.rate)), total, issueAtImport:issue, issueLatest:issue,
+      urgent:Math.max(0,nOr0(cell(r,map.urgent))), backlog:nOr0(cell(r,map.backlog)),
+      safety:nOr0(cell(r,map.safety)), additional:map.additional.reduce((a,i)=>a+nOr0(r[i]),0),
+      onHand:nOr0(cell(r,map.onHand)), avgSale:nOr0(cell(r,map.avgSale)), line:t.line, above:!!t.above};
+    if(!resolved){ out.unlinked.push(row); return; }
+    if(seen[resolved]){ const p=seen[resolved];
+      ['total','issueAtImport','urgent','backlog','safety','additional'].forEach(k=>p[k]+=row[k]); p.issueLatest=p.issueAtImport;
+      out.dupes++; out.warnings.push('Line '+t.line+': '+resolved+' appears more than once; quantities were added together.'); return; }
+    seen[resolved]=row; out.rows.push(row); if(t.above) out.aboveHeader++;
+  });
+  out.total=out.rows.reduce((a,r)=>a+r.total,0);
+  out.unlinkedTotal=out.unlinked.reduce((a,r)=>a+r.total,0);
+  return out;
+}
+function parsePartsAOA(aoa){
+  const rows=aoa||[], links=[]; let skipped=0, hi=-1, si=-1, mi=-1, start=0;
+  for(let i=0;i<Math.min(rows.length,30);i++){
+    const m=mapColumns((rows[i]||[]).map(hnorm));
+    if(m.harsha>=0 && m.sld>=0){ hi=m.harsha; si=m.sld; mi=m.model; start=i+1; break; }
+  }
+  const hcode=/^\d{3,5}(-[A-Z0-9]{1,6})?$/;
+  for(let i=start;i<rows.length;i++){
+    const r=rows[i]; if(!r||r.every(v=>v==null||String(v).trim()==='')) continue;
+    let h,s,model='';
+    if(hi>=0){ h=codeOf(r[hi]); s=codeOf(r[si]); model=mi>=0&&r[mi]!=null?norm(r[mi]):''; }
+    else {
+      const cells=r.map(v=>v==null?'':codeOf(v));
+      const sIdx=cells.findIndex(c=>/^SLD[- ]/.test(c));
+      const hs=cells.map((c,j)=>j!==sIdx&&hcode.test(c)?j:-1).filter(j=>j>=0);
+      const hIdx=hs.find(j=>/-/.test(cells[j]))!=null?hs.find(j=>/-/.test(cells[j])):hs[hs.length-1];
+      if(sIdx<0||hIdx==null){ skipped++; continue; }
+      h=cells[hIdx]; s=cells[sIdx];
+      model=r.map(v=>v==null?'':String(v)).find((x,j)=>j!==sIdx&&j!==hIdx&&/[a-z]{3}/i.test(x)&&x.length>6&&!/^SLD/i.test(x))||'';
+    }
+    if(!h||h==='0'||!s||s==='0'){ skipped++; continue; }
+    links.push({h, s, model:norm(model)});
+  }
+  return {links, skipped};
+}
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function guessMonth(name, now){
+  now=now||new Date();
+  const s=String(name||'').toUpperCase(); let mi=-1;
+  MON.forEach((m,i)=>{ if(mi<0 && new RegExp('(^|[^A-Z])'+m).test(s)) mi=i; });
+  if(mi<0) return monthKey(now.toISOString());
+  let y=now.getFullYear(); const d=mi-now.getMonth(); if(d<-6) y++; if(d>6) y--;
+  const ym=s.match(/20(\d\d)/); if(ym) y=2000+(+ym[1]);
+  return y+'-'+String(mi+1).padStart(2,'0');
+}
+
+/* ---------- 19d. Schedules store ---------- */
+function schedules(){ if(!Array.isArray(DB.schedules)) DB.schedules=[]; return DB.schedules; }
+function sortedSchedules(){ return schedules().slice().sort((a,b)=>a.month.localeCompare(b.month)); }
+function schedWindow(s){
+  const l=sortedSchedules(), i=l.findIndex(x=>x.id===s.id), next=l[i+1];
+  return {from:s.countFrom||null, to:next?(next.countFrom||null):null, open:!next};
+}
+function stripRow(r){ const n=Object.assign({},r); delete n.line; delete n.above; return n; }
+function saveSchedule(p, month, countFrom, fileName){
+  const list=schedules(), now=new Date().toISOString();
+  p.rows.forEach(r=>linkPart(r.code, r.sld, {model:r.model, rate:r.rate}));
+  partsChanged();
+  let s=list.find(x=>x.month===month);
+  if(s){
+    const before=s.rows.reduce((a,r)=>a+r.total,0), old={};
+    s.rows.forEach(r=>old[r.code]=r);
+    s.rows=p.rows.map(r=>{ const n=stripRow(r), o=old[r.code];
+      n.issueLatest=r.issueAtImport; if(o) n.issueAtImport=o.issueAtImport; return n; });
+    s.revisions=(s.revisions||[]).concat([{at:now, file:fileName, totalBefore:before, totalAfter:p.total}]);
+    s.fileName=fileName; s.rev=now;
+    return {schedule:s, revised:true};
+  }
+  s={id:'sch-'+month, month, fileName, importedAt:now, countFrom, revisions:[], rev:now, rows:p.rows.map(stripRow)};
+  list.push(s);
+  DB.deletedSchedules=(DB.deletedSchedules||[]).filter(x=>x!==s.id);
+  return {schedule:s, revised:false};
+}
+
+/* ---------- 19e. Derivation ---------- */
+let _evIdx={at:null,map:{}};
+function evIndex(){
+  if(_evIdx.at===S) return _evIdx.map;
+  const map={};
+  for(const e of DB.ledger){ if(e.voided||!e.item) continue;
+    if(e.stage==='packed'||e.stage==='dispatch'||e.stage==='cutting') (map[e.item]||(map[e.item]=[])).push(e); }
+  _evIdx={at:S,map}; return map;
+}
+function within(ts,from,to){ return (!from||ts>=from) && (!to||ts<to); }
+function offDays(){ const o=DB.settings&&DB.settings.offDays; return Array.isArray(o)?o:[0]; }
+function workingDaysLeft(month, fromISO){
+  const p=month.split('-').map(Number), end=new Date(p[0],p[1],0);
+  let start=new Date(); start.setHours(0,0,0,0);
+  if(fromISO){ const f=new Date(fromISO); f.setHours(0,0,0,0); if(f>start) start=f; }
+  const ms=new Date(p[0],p[1]-1,1); if(ms>start) start=ms;
+  const off=offDays(); let n=0;
+  for(const d=new Date(start); d<=end; d.setDate(d.getDate()+1)) if(off.indexOf(d.getDay())===-1) n++;
+  return n;
+}
+function deriveSchedule(s){
+  const w=schedWindow(s), idx=evIndex();
+  const rows=s.rows.map(r=>{
+    const it=S.items[r.code]||null;
+    let packed=0, disp=0, cutWin=0;
+    (idx[r.code]||[]).forEach(e=>{ if(!within(e.ts,w.from,w.to)) return;
+      if(e.stage==='packed') packed+=num(e.qty)+num(e.qty2);
+      else if(e.stage==='dispatch') disp+=num(e.qty);
+      else cutWin+=num(e.qty); });
+    const supplied=num(r.issueAtImport), done=supplied+packed, remaining=r.total-done, need=Math.max(0,remaining);
+    const wip=it?Math.max(0,it.floorWip):0;
+    const inMaking=w.open?Math.min(wip,need):0, surplus=w.open?Math.max(0,wip-need):0, toCut=w.open?Math.max(0,need-wip):0;
+    let status;
+    if(!w.open) status=remaining>0?'short':(remaining<0?'over':'done');
+    else if(remaining<0) status='over'; else if(remaining===0) status='done';
+    else if(packed>0) status='packing'; else if(wip>0) status='cutting'; else status='new';
+    const model=r.model||modelFor(r.code);
+    return Object.assign({}, r, {model, it, packed, disp, cutWin, supplied, done, remaining, dispatched:supplied+disp,
+      wip, inMaking, surplus, toCut, status, open:w.open, brand:brandOf(model),
+      urgentOpen:w.open && r.urgent>0 && remaining>0,
+      moved:!!(it&&it.last&&(Date.now()-new Date(it.last).getTime()<3600000))});
+  });
+  const T=k=>rows.reduce((a,r)=>a+r[k],0);
+  const req=T('total'), doneCap=rows.reduce((a,r)=>a+Math.min(r.done,r.total),0);
+  const dispCap=rows.reduce((a,r)=>a+Math.min(r.dispatched,r.total),0);
+  const left=rows.reduce((a,r)=>a+Math.max(0,r.remaining),0);
+  const days=w.open?workingDaysLeft(s.month,w.from):0;
+  return {s, w, rows, req, doneCap, dispCap, left, days,
+    pct:req?Math.round(doneCap/req*10000)/100:0, dispPct:req?Math.round(dispCap/req*10000)/100:0,
+    packed:T('packed'), supplied:T('supplied'), disp:T('disp'), inMaking:T('inMaking'), toCut:T('toCut'), surplus:T('surplus'),
+    perDay:w.open?(days?Math.ceil(left/days):left):0,
+    notDispatched:rows.reduce((a,r)=>a+Math.max(0,r.packed-r.disp),0),
+    urgent:rows.filter(r=>r.urgentOpen).length, surplusRows:rows.filter(r=>r.surplus>0).length};
+}
+let _dsCache={key:null,list:[]};
+function derivedAll(){
+  const key=schedules().map(s=>s.id+'|'+s.rev+'|'+s.countFrom).join(',');
+  if(_dsCache.at===S && _dsCache.key===key) return _dsCache.list;
+  const list=sortedSchedules().map(deriveSchedule);
+  _dsCache={at:S,key,list}; return list;
+}
+function openDerived(){ const l=derivedAll(); return l.length?l[l.length-1]:null; }
+function historyFor(c){ return derivedAll().map(d=>({d, r:d.rows.find(x=>x.code===c)})).filter(x=>x.r); }
+/* Where each unpacked piece is right now. Stages a model never uses are skipped,
+   so its pieces are not stranded in an empty box. */
+function piecePosition(c){
+  const it=S.items[c];
+  if(!it) return {cutOnly:0,preworkDone:0,atKarigar:0,testedToPack:0,wip:0,mismatch:0};
+  const P=it.packedTotal, usesPre=it.prework>0, usesTest=it.tested>0;
+  const atKarigar=Math.max(0,it.withVendor);
+  const testedToPack=usesTest?Math.max(0,it.tested-P):0;
+  const base=usesTest?Math.max(it.tested,P):P;
+  const preworkDone=usesPre?Math.max(0,it.prework-base-atKarigar):0;
+  const cutOnly=Math.max(0,it.cut-(usesPre?Math.max(it.prework,base+atKarigar):base+atKarigar));
+  const wip=Math.max(0,it.floorWip), sum=cutOnly+preworkDone+atKarigar+testedToPack;
+  return {cutOnly,preworkDone,atKarigar,testedToPack,wip,mismatch:sum-wip};
+}
+function lastWork(c){
+  for(let i=DB.ledger.length-1;i>=0;i--){ const e=DB.ledger[i]; if(e.item===c&&!e.voided&&e.worker) return e; }
+  return null;
+}
+function karigarHolding(c){
+  const out=[];
+  for(const w in S.vendors){ const r=S.vendors[w][c]; if(r&&r.sent-r.received>0) out.push({w,pend:r.sent-r.received,days:daysSince(r.last)}); }
+  return out.sort((a,b)=>b.pend-a.pend);
+}
+
+/* ---------- 19f. Schedule tab ---------- */
+const SCH_STATUS=[['all','All'],['urgent','Urgent'],['new','Not started'],['cutting','Cutting'],['packing','Packing'],
+                  ['done','Done'],['over','Over'],['surplus','Surplus'],['short','Closed short']];
+function schState(){ return ui.sch||(ui.sch={month:'',q:'',status:'all',brand:'all',sort:'urgent',open:''}); }
+function statusChip(r,col){
+  const chip=(bg,fg,t)=>'<span class="schip" style="background:'+bg+';color:'+fg+'">'+t+'</span>';
+  let h;
+  switch(r.status){
+    case 'done': h=chip('#E3F1E1','#25602A','Done'); break;
+    case 'over': h=chip('#FBF0DC','#7A4A0B','Over '+fmt(-r.remaining)); break;
+    case 'short': h=chip('var(--bad-soft)','var(--bad)','Short '+fmt(r.remaining)); break;
+    case 'packing': h='<span class="schip tint" style="--mc:'+col+'">Packing</span>'; break;
+    case 'cutting': h=chip('#E6F1FB','#0C447C','Cutting'); break;
+    default: h=chip('var(--panel-2)','var(--ink-2)','Not started');
+  }
+  if(r.surplus>0) h+=' '+chip('#FBF0DC','#7A4A0B','Surplus '+fmt(r.surplus));
+  return h;
+}
+function schLine(r){
+  if(!r.open) return fmt(r.done)+' of '+fmt(r.total)+' · '+(r.remaining>0?'closed short '+fmt(r.remaining):'complete');
+  if(r.remaining<=0) return fmt(r.done)+' of '+fmt(r.total)+' · complete'+(r.surplus?' · '+fmt(r.surplus)+' extra in making':'');
+  return fmt(r.done)+' of '+fmt(r.total)+' · '+fmt(r.remaining)+' left · '+(r.inMaking?fmt(r.inMaking)+' in making · ':'')+fmt(r.toCut)+' to cut';
+}
+function schBar(r,col){
+  const t=r.total||1, p=v=>Math.max(0,Math.min(100,v/t*100));
+  const sup=Math.min(r.supplied,r.total), pk=Math.min(r.packed,Math.max(0,r.total-sup)), mk=Math.min(r.inMaking,Math.max(0,r.total-sup-pk));
+  return '<div class="sbar" title="Supplied before '+fmt(r.supplied)+' · packed '+fmt(r.packed)+' · in making '+fmt(r.inMaking)+' · to cut '+fmt(r.toCut)+'">'+
+    '<span style="width:'+p(sup)+'%;background:'+C_SUPPLIED+'"></span><span style="width:'+p(pk)+'%;background:'+col+'"></span>'+
+    '<span style="width:'+p(mk)+'%;background:'+C_MAKING+'"></span></div>';
+}
+function schRow(d,r){
+  const col=monthColor(d.s.month), id=d.s.month+'|'+r.code, isOpen=schState().open===id;
+  return '<div class="srow'+(isOpen?' open':'')+'" tabindex="0" data-srow="'+esc(id)+'" data-hc="'+esc(r.code)+'">'+
+    '<div class="sc-code"><span class="mono">'+esc(r.code)+'</span>'+(r.moved?'<i class="moved" title="Moved in the last hour"></i>':'')+
+      (r.urgentOpen?'<span class="utag">urgent '+fmt(r.urgent)+'</span>':'')+'</div>'+
+    '<div class="sc-model"><div class="nm">'+(r.model?esc(r.model):'<span style="color:var(--ink-3)">'+esc(r.sld||sldFor(r.code)[0]||'Model name not on file')+'</span>')+'</div><div class="ln">'+schLine(r)+'</div></div>'+
+    '<div class="sc-bar">'+schBar(r,col)+'<div class="sc-nums"><span>'+Math.floor(Math.round(Math.min(r.done,r.total)/(r.total||1)*10000)/100)+'%</span><span>'+fmt(r.total)+'</span></div></div>'+
+    '<div class="sc-st">'+statusChip(r,col)+'</div></div>'+(isOpen?schDetail(d,r):'');
+}
+function schDetail(d,r){
+  const pp=piecePosition(r.code), col=monthColor(d.s.month), it=r.it;
+  const box=(n,l,c)=>'<div class="pbox" style="border-top-color:'+c+'"><b>'+fmt(n)+'</b><small>'+l+'</small></div>';
+  const bits=[];
+  if(r.backlog) bits.push('backlog '+fmt(r.backlog));
+  if(r.safety) bits.push('safety stock '+fmt(r.safety));
+  if(r.additional) bits.push('additional '+fmt(r.additional));
+  const lw=lastWork(r.code), kar=karigarHolding(r.code), sl=sldFor(r.code);
+  const hist=historyFor(r.code).filter(x=>x.d.s.id!==d.s.id).reverse().slice(0,4);
+  return '<div class="sdet">'+
+    '<div class="sdet-top"><span><b>'+esc(r.code)+'</b>'+(sl.length?' · SLD '+sl.map(esc).join(', '):(r.sld?' · SLD '+esc(r.sld):''))+'</span>'+
+      '<span>Requirement <b>'+fmt(r.total)+'</b>'+(bits.length?' (includes '+bits.join(', ')+')':'')+
+      (r.urgent?' · <span style="color:var(--bad)">urgent '+fmt(r.urgent)+'</span>':'')+
+      (r.supplied?' · supplied before import '+fmt(r.supplied):'')+'</span></div>'+
+    '<div class="lbl2">Where every piece is right now</div>'+
+    '<div class="pboxes">'+(d.w.open?box(r.toCut,'still to cut','var(--rule)'):'')+
+      box(pp.cutOnly,'cut only',C_MAKING)+box(pp.preworkDone,'prework done','#185FA5')+box(pp.atKarigar,'at karigar','#7F77DD')+
+      box(pp.testedToPack,'tested, to pack','#0C447C')+box(r.packed,'packed in '+monthShort(d.s.month),col)+box(r.disp,'dispatched in '+monthShort(d.s.month),C_DISP)+'</div>'+
+    (pp.mismatch?'<div class="msg warn">The stage entries for this model don’t add up: the boxes are '+fmt(Math.abs(pp.mismatch))+' pcs '+(pp.mismatch>0?'over':'under')+' what is open on the floor ('+fmt(pp.wip)+'). A cutting or prework entry is probably missing. <button class="link" data-sact="rec" data-code="'+esc(r.code)+'">Open the item record</button></div>':'')+
+    (r.surplus?'<div class="msg warn"><b>Surplus '+fmt(r.surplus)+' — stop cutting.</b> More pieces are in making than '+monthLabel(d.s.month)+' still needs.</div>':'')+
+    '<div class="sdet-meta">'+
+      '<span>'+(lw?'Last: '+STAGES[lw.stage].label.toLowerCase()+' '+fmt(num(lw.qty)+num(lw.qty2))+' by '+esc(lw.worker)+', '+dt(lw.ts):'No factory entries yet')+'</span>'+
+      '<span>'+(kar.length?kar.map(k=>esc(k.w)+' holds '+fmt(k.pend)+' pcs ('+k.days+' d)').join(' · '):'Nothing at job work')+'</span>'+
+      (it?'<span>Ready to dispatch '+fmt(it.ready)+' (order '+fmt(Math.max(0,it.orderAwait))+' · rack '+fmt(Math.max(0,it.stockBal))+')</span>':'')+
+      (r.issueLatest!=null&&r.issueLatest!==r.issueAtImport?'<span>Company says supplied '+fmt(r.issueLatest)+' · app dispatched '+fmt(r.dispatched)+' · difference '+fmt(r.issueLatest-r.dispatched)+'</span>':'')+
+    '</div>'+
+    (hist.length?'<div class="hchips">'+hist.map(x=>'<span class="hchip" style="--mc:'+monthColor(x.d.s.month)+'">'+monthShort(x.d.s.month)+' '+x.d.s.month.slice(2,4)+
+      ' · '+fmt(x.r.total)+' req · '+(x.r.remaining>0?(x.r.open?fmt(x.r.remaining)+' left':'short '+fmt(x.r.remaining)):'done')+'</span>').join('')+'</div>':'')+
+    '<div class="row noprint" style="margin-top:10px">'+
+      '<button class="btn sm" data-sact="cut" data-code="'+esc(r.code)+'">Log cutting</button>'+
+      '<button class="btn alt sm" data-sact="pack" data-code="'+esc(r.code)+'">Log packing</button>'+
+      '<button class="btn alt sm" data-sact="disp" data-code="'+esc(r.code)+'">Dispatch</button>'+
+      '<button class="btn alt sm" data-sact="rec" data-code="'+esc(r.code)+'">Full item record</button></div></div>';
+}
+function schSummary(d){
+  const col=monthColor(d.s.month), ms=(k,v,c)=>'<div class="ms"><div class="k">'+k+'</div><div class="v'+(c?' '+c:'')+'">'+v+'</div></div>';
+  return '<div class="ssum" style="--mc:'+col+'">'+
+    '<div class="ssum-pct"><div class="big">'+Math.floor(d.pct)+'<small>%</small></div><div class="cap">'+monthLabel(d.s.month)+(d.w.open?' achieved':' · closed')+'</div></div>'+
+    '<div class="ssum-split">'+
+      '<div class="sp"><span>Packed</span><div class="sbar thin"><span style="width:'+Math.min(100,d.pct)+'%;background:'+col+'"></span></div><b>'+Math.floor(d.pct)+'%</b></div>'+
+      '<div class="sp"><span>Dispatched</span><div class="sbar thin"><span style="width:'+Math.min(100,d.dispPct)+'%;background:'+C_DISP+'"></span></div><b>'+Math.floor(d.dispPct)+'%</b></div>'+
+      '<div class="hint">'+fmt(d.notDispatched)+' pcs packed this month, not yet dispatched</div></div>'+
+    '<div class="ssum-stats">'+
+      ms('Required',fmt(d.req))+ms('Done',fmt(d.doneCap))+
+      (d.w.open
+        ? ms('In making',fmt(d.inMaking),'mk')+ms('Still to cut',fmt(d.toCut),d.toCut?'bad':'')+
+          ms('Per day needed',fmt(d.perDay)+'<small> · '+d.days+' d</small>')+ms('Urgent open',d.urgent,d.urgent?'bad':'')+
+          (d.surplus?ms('Surplus',fmt(d.surplus)):'')
+        : ms('Closed short',fmt(d.left),d.left?'bad':'')+ms('Dispatched',fmt(d.dispCap)))+
+    '</div></div>';
+}
+function vSchedule(){
+  const st=schState(), list=sortedSchedules();
+  const nParts=Object.keys(parts()).length;
+  const head='<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><h1>Schedule</h1>'+
+    '<p class="sub" style="margin:0">The customer’s monthly requirement, filled live from cutting, packing and dispatch entries.</p></div>'+
+    '<div class="row noprint"><button class="btn sm" id="sc_imp">Import company schedule</button>'+
+    '<button class="btn alt sm" id="sc_parts">Part numbers ('+nParts+')</button>'+
+    '<button class="btn alt sm" onclick="window.print()">Print</button></div></div>';
+  if(!list.length) return head+'<div class="card"><h2>Start with this month’s schedule</h2>'+
+    '<p class="sub">Import the sheet the company sends (.xlsx or .csv). Factory OS finds the header row and the columns itself, shows you a preview, and saves nothing until you confirm.</p>'+
+    '<button class="btn" id="sc_imp2">Import company schedule</button></div>';
+  if(!st.month||(st.month!=='all'&&!list.some(s=>s.month===st.month))) st.month=list[list.length-1].month;
+  const D=derivedAll(), open=D[D.length-1];
+  const shown=st.month==='all'?D.slice().reverse():D.filter(d=>d.s.month===st.month);
+  const focus=st.month==='all'?open:shown[0];
+  const q=norm(st.q).toLowerCase();
+  const match=r=>{
+    if(q){ const hay=(r.code+' '+(r.sld||'')+' '+sldFor(r.code).join(' ')+' '+(r.model||'')).toLowerCase(); if(hay.indexOf(q)===-1) return false; }
+    if(st.brand!=='all'&&r.brand!==st.brand) return false;
+    switch(st.status){ case 'urgent': return r.urgentOpen; case 'surplus': return r.surplus>0;
+      case 'all': return true; default: return r.status===st.status; } };
+  const sorters={
+    urgent:(a,b)=>(b.urgentOpen-a.urgentOpen)||(b.toCut-a.toCut)||(Math.max(0,b.remaining)-Math.max(0,a.remaining))||a.code.localeCompare(b.code,undefined,{numeric:true}),
+    tocut:(a,b)=>(b.toCut-a.toCut)||(b.remaining-a.remaining),
+    left:(a,b)=>(b.remaining-a.remaining),
+    pct:(a,b)=>(a.done/(a.total||1))-(b.done/(b.total||1)),
+    code:(a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true})};
+  const scope=st.month==='all'?shown:[focus];
+  const cnt=k=>scope.reduce((a,d)=>a+d.rows.filter(r=>k==='all'?true:k==='urgent'?r.urgentOpen:k==='surplus'?r.surplus>0:r.status===k).length,0);
+  const brands=[...new Set(scope.reduce((a,d)=>a.concat(d.rows.map(r=>r.brand)),[]))].sort();
+  return head+
+    '<div class="mchips noprint">'+list.slice().reverse().map(s=>{ const d=D.find(x=>x.s.id===s.id);
+      return '<button class="mchip" data-mch="'+s.month+'" style="--mc:'+monthColor(s.month)+'" aria-pressed="'+(st.month===s.month)+'">'+
+        monthLabel(s.month)+' <b>'+Math.floor(d.pct)+'%</b>'+(d.w.open?'':' <b>closed</b>')+'</button>'; }).join('')+
+      (list.length>1?'<button class="mchip" data-mch="all" style="--mc:var(--ink-3)" aria-pressed="'+(st.month==='all')+'">All months</button>':'')+'</div>'+
+    schSummary(focus)+
+    '<div class="sfilt noprint">'+
+      '<input type="text" id="sc_q" value="'+esc(st.q)+'" placeholder="Search code, SLD no. or model  ( / )" autocomplete="off">'+
+      '<div class="fchips">'+SCH_STATUS.map(([k,l])=>{ const n=cnt(k); if(k!=='all'&&!n&&st.status!==k) return '';
+        return '<button class="fchip" data-sst="'+k+'" aria-pressed="'+(st.status===k)+'">'+l+'<span class="c">'+n+'</span></button>'; }).join('')+'</div>'+
+      '<select id="sc_brand"><option value="all">All brands</option>'+brands.map(b=>'<option'+(st.brand===b?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>'+
+      '<select id="sc_sort">'+[['urgent','Urgent first'],['tocut','Most to cut'],['left','Most left'],['pct','Least done'],['code','Code']].map(o=>
+        '<option value="'+o[0]+'"'+(st.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
+    '</div>'+
+    '<div class="legend"><span><i style="background:'+C_SUPPLIED+'"></i>Supplied before import</span>'+
+      '<span><i style="background:'+monthColor(focus.s.month)+'"></i>Packed</span><span><i style="background:'+C_MAKING+'"></i>In making</span>'+
+      '<span><i style="background:var(--rule-2);border:1px solid var(--rule)"></i>Still to cut</span>'+
+      '<span class="hint" style="margin:0">Hover a model for its history. Click to open. ↑↓ Enter work too.</span></div>'+
+    shown.map(d=>{ const rows=d.rows.filter(match).sort(sorters[st.sort]||sorters.urgent);
+      const col=monthColor(d.s.month);
+      return '<section class="ssec" style="--mc:'+col+'"><div class="ssec-h"><span class="t">'+monthLabel(d.s.month)+'</span>'+
+        '<span class="hint" style="margin:0">'+(d.w.open
+          ? 'Counting from '+dOnly(d.w.from)+' · '+d.days+' working day'+(d.days===1?'':'s')+' left'
+          : 'Closed '+dOnly(d.w.to)+' · '+(d.left?'closed short '+fmt(d.left)+' pcs':'completed'))+
+        ' · '+d.rows.length+' models'+(d.s.revisions&&d.s.revisions.length?' · revised '+d.s.revisions.length+'×':'')+'</span>'+
+        '<span class="noprint row" style="gap:12px"><button class="link" data-sfrom="'+d.s.id+'">change start date</button>'+
+        '<button class="link" data-sdel="'+d.s.id+'" style="color:var(--bad)">remove</button></span></div>'+
+        (rows.length?rows.map(r=>schRow(d,r)).join(''):'<p class="sub" style="padding:14px">No models match these filters.</p>')+'</section>'; }).join('')+
+    '<p class="hint">Working week: <select id="sc_week" style="width:auto;padding:2px 6px">'+
+      [['0','Mon–Sat'],['0,6','Mon–Fri'],['','All 7 days']].map(o=>'<option value="'+o[0]+'"'+(offDays().join(',')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+
+      '</select> · Achievement counts each model up to its requirement, so extra on one model never hides a shortage on another.</p>';
+}
+function afterSchedule(){
+  const st=schState();
+  const imp=()=>scheduleImport();
+  ['sc_imp','sc_imp2'].forEach(id=>{ const b=document.getElementById(id); if(b) b.onclick=imp; });
+  const pb=document.getElementById('sc_parts'); if(pb) pb.onclick=partsModal;
+  document.querySelectorAll('[data-mch]').forEach(b=>b.onclick=()=>{ st.month=b.dataset.mch; st.open=''; render(); });
+  document.querySelectorAll('[data-sst]').forEach(b=>b.onclick=()=>{ st.status=b.dataset.sst; render(); });
+  const q=document.getElementById('sc_q');
+  if(q) q.oninput=()=>{ st.q=q.value; const p=q.selectionStart; render(); const n=document.getElementById('sc_q'); n.focus(); n.setSelectionRange(p,p); };
+  const br=document.getElementById('sc_brand'); if(br) br.onchange=()=>{ st.brand=br.value; render(); };
+  const so=document.getElementById('sc_sort'); if(so) so.onchange=()=>{ st.sort=so.value; render(); };
+  const wk=document.getElementById('sc_week'); if(wk) wk.onchange=()=>{ DB.settings=DB.settings||{};
+    DB.settings.offDays=wk.value===''?[]:wk.value.split(',').map(Number); touch(); render(); };
+  document.querySelectorAll('[data-srow]').forEach(el=>el.onclick=e=>{ if(e.target.closest('button,a,select,input')) return; toggleSchRow(el.dataset.srow); });
+  document.querySelectorAll('[data-sact]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); schAction(b.dataset.sact,b.dataset.code); });
+  document.querySelectorAll('[data-sfrom]').forEach(b=>b.onclick=()=>{
+    const s=schedules().find(x=>x.id===b.dataset.sfrom); if(!s) return;
+    const v=prompt('Start counting '+monthLabel(s.month)+' from (YYYY-MM-DD).\nPacking and dispatch before this date belong to the previous month.', s.countFrom?dateInput(new Date(s.countFrom)):'');
+    if(v===null) return; const iso=dateFromInput(v); if(!iso) return toast('Use the format 2026-12-01.','bad');
+    s.countFrom=iso; s.rev=new Date().toISOString(); touch(); render(); toast(monthLabel(s.month)+' now counts from '+dOnly(iso)+'.'); });
+  document.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{
+    const s=schedules().find(x=>x.id===b.dataset.sdel); if(!s) return;
+    if(!confirm('Remove the '+monthLabel(s.month)+' schedule?\n\nNo factory entries are touched. You can import it again later.')) return;
+    DB.schedules=schedules().filter(x=>x.id!==s.id);
+    DB.deletedSchedules=(DB.deletedSchedules||[]).concat([s.id]);
+    st.month=''; touch(); render(); toast(monthLabel(s.month)+' schedule removed.'); });
+  if(st.focusRow){ const el=document.querySelector('[data-srow="'+CSS.escape(st.focusRow)+'"]'); if(el) el.focus({preventScroll:false}); st.focusRow=''; }
+}
+function toggleSchRow(id){ const st=schState(); st.open=st.open===id?'':id; st.focusRow=id; render(); }
+function schAction(a,c){
+  if(a==='cut'||a==='pack'){ ui.stage=a==='cut'?'cutting':'packed'; ui.lastItem=c; go('log'); }
+  else if(a==='disp'){ const d=dispState(); if(!d.lines.some(l=>l.item===c)){ if(d.lines.length===1&&!d.lines[0].item) d.lines=[]; d.lines.push(newDispLine(c)); } go('dispatch'); }
+  else if(a==='rec') itemCard(c);
+}
+function schKeys(e){
+  if(route!=='schedule'||CUTTER) return;
+  if(!document.getElementById('modal').classList.contains('hidden')) return;
+  const typing=/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
+  const st=schState();
+  if(e.key==='Escape'&&st.open){ const id=st.open; st.open=''; st.focusRow=id; render(); return; }
+  if(typing) { if(e.key==='ArrowDown'&&e.target.id==='sc_q'){ const f=document.querySelector('.srow'); if(f){ e.preventDefault(); f.focus(); } } return; }
+  const rows=[...document.querySelectorAll('.srow')]; if(!rows.length) return;
+  const i=rows.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); (rows[Math.min(rows.length-1,i+1)]||rows[0]).focus(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(i<=0){ const q=document.getElementById('sc_q'); if(q) q.focus(); } else rows[i-1].focus(); }
+  else if(e.key==='Enter'&&i>=0){ e.preventDefault(); toggleSchRow(rows[i].dataset.srow); }
+}
+document.addEventListener('keydown', schKeys);
+
+/* ---------- 19g. Import preview ---------- */
+async function scheduleImport(){
+  const f=await pickFile('.xlsx,.xls,.csv'); if(!f) return;
+  toast('Reading '+f.name+'…');
+  try{ const aoa=await readSheetFile(f); ui._imp={aoa, name:f.name, month:guessMonth(f.name), from:dateInput(new Date()), qtyCol:null, links:{}}; importPreview(); }
+  catch(e){ toast(e.message||'Could not read that file.','bad',9000); }
+}
+function importPreview(){
+  const I=ui._imp; if(!I) return;
+  const p=parseScheduleAOA(I.aoa,{sldMap:sldIndex(), qtyCol:I.qtyCol, rowOffset:I.aoa.rowOffset||0});
+  if(!p.ok){ modal('<h3>Can’t read this sheet</h3><p class="sub">'+esc(p.error)+'</p><div class="row"><button class="btn alt" onclick="closeModal()">Close</button></div>'); return; }
+  I.parsed=p;
+  const exists=schedules().find(s=>s.month===I.month);
+  const newToFactory=p.rows.filter(r=>!S.items[r.code]).length;
+  const over=p.rows.filter(r=>r.issueAtImport>r.total).length;
+  const urgent=p.rows.filter(r=>r.urgent>0).length;
+  const known=knownCodes();
+  const H=p.map.headers, colName=i=>i>=0?esc(H[i]||('column '+(i+1))):'<span style="color:var(--ink-3)">not found</span>';
+  modal('<h3>Import schedule</h3><p class="sub">'+esc(I.name)+' · header found on row '+p.headerRow+'. Nothing is saved until you press Save.</p>'+
+    '<div class="fields">'+
+      '<label class="f"><span class="lbl">Month</span><input type="month" id="im_month" value="'+I.month+'"></label>'+
+      (exists
+        ? '<div class="f"><span class="lbl">Counting from</span><div class="msg info" style="margin:0">'+monthLabel(I.month)+' already exists. This file will <b>revise</b> it: quantities update, the start date ('+dOnly(exists.countFrom)+') stays.</div></div>'
+        : '<label class="f"><span class="lbl">Count production from</span><input type="date" id="im_from" value="'+I.from+'"><span class="hint">Packing before this date belongs to the previous month. The previous month closes on this date.</span></label>')+
+      '<label class="f"><span class="lbl">Quantity column</span><select id="im_qty">'+p.map.qtyCandidates.map(c=>'<option value="'+c.idx+'"'+(c.idx===p.map.total?' selected':'')+'>'+esc(c.label)+'</option>').join('')+'</select><span class="hint">The month’s target. Usually TOTAL SCHEDULE.</span></label>'+
+    '</div>'+
+    '<div class="kv" style="margin-top:14px">'+
+      '<div><b>Models</b><span>'+p.rows.length+'</span></div>'+
+      '<div><b>Total pcs</b><span>'+fmt(p.total)+'</span></div>'+
+      '<div><b>Urgent rows</b><span>'+urgent+'</span></div>'+
+      '<div><b>Already supplied</b><span>'+fmt(p.rows.reduce((a,r)=>a+r.issueAtImport,0))+'</span></div>'+
+      '<div><b>Over-supplied</b><span>'+over+'</span></div>'+
+      '<div><b>New to factory</b><span>'+newToFactory+'</span></div>'+
+    '</div>'+
+    '<p class="hint">Columns read: Harsha no. = '+colName(p.map.harsha)+' · SLD no. = '+colName(p.map.sld)+' · model = '+colName(p.map.model)+
+      ' · supplied = '+colName(p.map.issue)+' · urgent = '+colName(p.map.urgent)+(p.aboveHeader?' · '+p.aboveHeader+' row(s) found above the header were included':'')+'</p>'+
+    (p.unlinked.length?'<div class="msg warn"><b>'+p.unlinked.length+' SLD numbers have no Harsha code yet ('+fmt(p.unlinkedTotal)+' pcs).</b> Type the Harsha code for each; the link is remembered for next month. Rows left blank are not imported.'+
+      '<datalist id="im_codes">'+known.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+
+      '<table style="margin-top:8px"><tbody>'+p.unlinked.slice(0,200).map((r,i)=>'<tr><td class="code">'+esc(r.sld)+'</td><td style="font-size:.82rem">'+esc(r.model)+'</td><td class="n">'+fmt(r.total)+'</td>'+
+        '<td style="width:150px"><input type="text" list="im_codes" data-link="'+esc(r.sld)+'" value="'+esc(I.links[r.sld]||'')+'" placeholder="Harsha code"></td></tr>').join('')+'</tbody></table></div>':'')+
+    (p.skipped.length?'<details class="msg info"><summary><b>'+p.skipped.length+' row'+(p.skipped.length===1?'':'s')+' skipped</b> ('+fmt(p.skipped.reduce((a,r)=>a+(r.qty>0?r.qty:0),0))+' pcs)</summary><table><tbody>'+
+      p.skipped.map(r=>'<tr><td class="n">row '+r.line+'</td><td class="code">'+esc(r.code||'—')+'</td><td style="font-size:.82rem">'+esc(r.model||'')+'</td><td class="n">'+(r.qty==null?'—':fmt(r.qty))+'</td><td>'+esc(r.why)+'</td></tr>').join('')+'</tbody></table></details>':'')+
+    (p.warnings.length?'<details class="msg warn"><summary><b>'+p.warnings.length+' warning'+(p.warnings.length===1?'':'s')+'</b></summary><ul>'+p.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>':'')+
+    '<div class="row" style="margin-top:16px"><button class="btn" id="im_save">'+(exists?'Save revision':'Save schedule')+'</button><button class="btn alt" onclick="closeModal()">Cancel</button></div>');
+  const keep=()=>{ document.querySelectorAll('[data-link]').forEach(i=>{ I.links[i.dataset.link]=code(i.value); }); };
+  document.getElementById('im_month').onchange=e=>{ keep(); I.month=e.target.value||I.month; importPreview(); };
+  const fr=document.getElementById('im_from'); if(fr) fr.onchange=e=>{ I.from=e.target.value; };
+  document.getElementById('im_qty').onchange=e=>{ keep(); I.qtyCol=+e.target.value; importPreview(); };
+  document.getElementById('im_save').onclick=()=>{
+    keep();
+    const rows=I.parsed.rows.slice(), byCode={}; rows.forEach(r=>byCode[r.code]=r);
+    let left=0;
+    I.parsed.unlinked.forEach(r=>{ const h=I.links[r.sld];
+      if(!h){ left++; return; }
+      linkPart(h, r.sld, {model:r.model}); const n=Object.assign({},r,{code:h});
+      if(byCode[h]){ ['total','issueAtImport','urgent','backlog','safety','additional'].forEach(k=>byCode[h][k]+=n[k]); }
+      else { rows.push(n); byCode[h]=n; } });
+    const p2=Object.assign({},I.parsed,{rows, total:rows.reduce((a,r)=>a+r.total,0)});
+    const from=dateFromInput(I.from)||new Date().toISOString();
+    const res=saveSchedule(p2, I.month, from, I.name);
+    ui._imp=null; closeModal();
+    const st=schState(); st.month=I.month; st.open=''; touch(); go('schedule');
+    toast((res.revised?'Revised ':'Imported ')+monthLabel(I.month)+': '+rows.length+' models, '+fmt(p2.total)+' pcs'+(left?' · '+left+' unlinked rows left out':'')+'.', left?'warn':'', 7000);
+  };
+}
+
+/* ---------- 19h. Part numbers screen ---------- */
+function partsModal(q){
+  q=q||''; const P=parts();
+  const codes=Object.keys(P).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const qq=q.toLowerCase();
+  const rows=codes.filter(h=>!qq||(h+' '+(P[h].sld||[]).join(' ')+' '+(P[h].model||'')).toLowerCase().indexOf(qq)!==-1);
+  const nLinks=codes.reduce((a,h)=>a+(P[h].sld||[]).length,0);
+  modal('<h3>Part numbers</h3><p class="sub">Harsha part no. ↔ SLD part no. A schedule that only has SLD numbers is converted with this list. '+codes.length+' Harsha codes · '+nLinks+' SLD links.</p>'+
+    '<div class="row" style="margin-bottom:12px"><button class="btn sm" id="pm_imp">Import SLD ↔ Harsha list</button>'+
+    '<input type="text" id="pm_h" placeholder="Harsha no." style="width:130px"><input type="text" id="pm_s" placeholder="SLD no." style="width:170px">'+
+    '<button class="btn alt sm" id="pm_add">Link</button></div>'+
+    '<input type="text" id="pm_q" value="'+esc(q)+'" placeholder="Search Harsha no., SLD no. or model">'+
+    '<div class="scroll" style="max-height:50vh;margin-top:8px"><table><thead><tr><th>Harsha</th><th>SLD</th><th>Model</th></tr></thead><tbody>'+
+    (rows.length?rows.slice(0,400).map(h=>'<tr><td class="code">'+esc(h)+'</td><td>'+((P[h].sld||[]).map(s=>'<span class="mono" style="white-space:nowrap">'+esc(s)+
+      ' <button class="link" data-unl="'+esc(h)+'|'+esc(s)+'" title="Remove this link">×</button></span>').join('<br>')||'<span style="color:var(--ink-3)">—</span>')+'</td>'+
+      '<td style="font-size:.84rem">'+esc(P[h].model||'')+'</td></tr>').join(''):'<tr><td colspan="3" style="padding:18px;color:var(--ink-3)">No part numbers yet. Import your list, or import a schedule that has both columns.</td></tr>')+
+    '</tbody></table></div><div class="row" style="margin-top:14px"><button class="btn alt" onclick="closeModal()">Close</button></div>');
+  const qi=document.getElementById('pm_q');
+  qi.oninput=()=>{ const v=qi.value, p=qi.selectionStart; partsModal(v); const n=document.getElementById('pm_q'); n.focus(); n.setSelectionRange(p,p); };
+  document.getElementById('pm_add').onclick=()=>{
+    const h=code(document.getElementById('pm_h').value), s=code(document.getElementById('pm_s').value);
+    if(!h||!s) return toast('Type both numbers.','warn');
+    linkPart(h,s); partsChanged(); touch(); partsModal(q); toast(s+' → '+h+' linked.'); };
+  document.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>{ const [h,s]=b.dataset.unl.split('|'); unlinkPart(h,s); touch(); partsModal(q); });
+  document.getElementById('pm_imp').onclick=async()=>{
+    const f=await pickFile('.xlsx,.xls,.csv'); if(!f) return;
+    try{ const res=parsePartsAOA(await readSheetFile(f));
+      if(!res.links.length) return toast('No SLD ↔ Harsha pairs found in that file.','bad',8000);
+      if(!confirm('Add '+res.links.length+' links from '+f.name+'?'+(res.skipped?'\n'+res.skipped+' rows could not be read and will be skipped.':''))) return;
+      let n=0; res.links.forEach(l=>{ if(linkPart(l.h,l.s,{model:l.model})) n++; }); partsChanged(); touch(); partsModal(q);
+      toast(n+' links added or updated.');
+    }catch(e){ toast(e.message||'Could not read that file.','bad',8000); } };
+}
+
+/* ---------- 19i. Hover card ---------- */
+let _hcT=null, _hcCode='', _hcSuppress=0;
+function hoverCardHTML(c){
+  const it=S.items[c], sl=sldFor(c), model=modelFor(c), hist=historyFor(c).reverse().slice(0,4);
+  const evs=DB.ledger.filter(e=>e.item===c&&!e.voided).slice(-6).reverse(), kar=karigarHolding(c);
+  return '<div class="hc-h"><span class="mono">'+esc(c)+'</span>'+(sl.length?'<span class="hc-sld">'+sl.map(esc).join(' · ')+'</span>':'')+'</div>'+
+    '<div class="hc-m">'+esc(model||'Model name not on file')+(model?' · '+brandOf(model):'')+'</div>'+
+    (hist.length?'<div class="hc-s">'+hist.map(x=>{ const r=x.r;
+      return '<div class="hc-r" style="--mc:'+monthColor(x.d.s.month)+'"><b>'+monthShort(x.d.s.month)+'</b><span>'+fmt(r.total)+' req</span><span>'+fmt(Math.min(r.done,r.total))+' done</span><span>'+
+        (r.remaining>0?(r.open?fmt(r.remaining)+' left':'short '+fmt(r.remaining)):(r.remaining<0?'over '+fmt(-r.remaining):'complete'))+'</span></div>'; }).join('')+'</div>'
+      :'<div class="hc-s hint">Not on any imported schedule.</div>')+
+    (it?'<div class="hc-w">In factory '+fmt(it.inFactory)+' · at karigar '+fmt(it.withVendor)+' · ready '+fmt(it.ready)+'</div>':'')+
+    (kar.length?'<div class="hc-w">'+kar.map(k=>esc(k.w)+' holds '+fmt(k.pend)+' for '+k.days+' d').join(' · ')+'</div>':'')+
+    (evs.length?'<ul class="hc-e">'+evs.map(e=>'<li><span>'+dOnly(e.ts)+'</span>'+tag(e.stage)+'<b>'+fmt(num(e.qty)+num(e.qty2))+'</b><span>'+esc(e.worker||'')+(e.challan?' #'+esc(e.challan):'')+'</span></li>').join('')+'</ul>'
+      :'<div class="hc-w hint">No factory entries yet.</div>');
+}
+function showHC(c,x,y){
+  const el=document.getElementById('hc'); if(!el) return;
+  el.innerHTML=hoverCardHTML(c); el.classList.remove('hidden');
+  const w=el.offsetWidth, h=el.offsetHeight;
+  el.style.left=Math.max(8,Math.min(x+16, innerWidth-w-8))+'px';
+  el.style.top=(y+16+h<innerHeight? y+16 : Math.max(8,y-h-12))+'px';
+  _hcCode=c;
+}
+function hideHC(){ clearTimeout(_hcT); const el=document.getElementById('hc'); if(el) el.classList.add('hidden'); _hcCode=''; }
+document.addEventListener('mouseover',e=>{
+  if(CUTTER||!e.target.closest) return;
+  const t=e.target.closest('[data-hc],[data-item]'); if(!t) return;
+  const c=t.dataset.hc||t.dataset.item; if(!c||c===_hcCode) return;
+  clearTimeout(_hcT); const x=e.clientX, y=e.clientY;
+  _hcT=setTimeout(()=>showHC(c,x,y),380);
+});
+document.addEventListener('mouseout',e=>{
+  if(!e.target.closest) return;
+  const t=e.target.closest('[data-hc],[data-item]'); if(!t) return;
+  if(e.relatedTarget&&t.contains(e.relatedTarget)) return; hideHC();
+});
+document.addEventListener('touchstart',e=>{
+  if(CUTTER||!e.target.closest) return;
+  const t=e.target.closest('[data-hc],[data-item]'); hideHC(); if(!t) return;
+  const c=t.dataset.hc||t.dataset.item, p=e.touches[0];
+  _hcT=setTimeout(()=>{ showHC(c,p.clientX,p.clientY); _hcSuppress=Date.now(); },550);
+},{passive:true});
+['touchend','touchmove'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(_hcT),{passive:true}));
+document.addEventListener('click',e=>{ if(Date.now()-_hcSuppress<700){ e.stopPropagation(); e.preventDefault(); _hcSuppress=0; return; } hideHC(); },true);
+window.addEventListener('scroll',hideHC,{passive:true});
+
+/* ---------- 19j. Dispatch ---------- */
+function newDispLine(item){
+  const it=item?S.items[item]:null;
+  return {item:item||'', qty:'', source: it&&it.orderAwait<=0&&it.stockBal>0?'rack':'order'};
+}
+function dispState(){
+  return ui.disp||(ui.disp={challan:'', ts:localInput(new Date()), customer:(DB.settings&&DB.settings.customer)||'SASPL', lines:[newDispLine('')]});
+}
+function dispAvail(it,src){ if(!it) return 0; return src==='rack'?Math.max(0,it.stockBal):Math.max(0,it.orderAwait); }
+function vDispatch(){
+  const d=dispState();
+  const ready=itemList().filter(i=>i.ready>0);
+  const od=openDerived();
+  const need=c=>{ if(!od) return null; const r=od.rows.find(x=>x.code===c); return r?r:null; };
+  const groups={};
+  DB.ledger.filter(e=>e.stage==='dispatch').forEach(e=>{ const k=e.challan||'(no challan)'; const g=groups[k]||(groups[k]={k,ts:e.ts,lines:0,qty:0,voided:0});
+    g.lines++; if(e.voided) g.voided++; else g.qty+=num(e.qty); if(e.ts>g.ts) g.ts=e.ts; });
+  const recent=Object.values(groups).sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,12);
+  return '<h1>Dispatch</h1><p class="sub stripe">Goods leaving for the customer. One challan or invoice can carry many models; each line is checked against what is packed and waiting.</p>'+
+    '<div class="card"><div class="fields">'+
+      '<label class="f"><span class="lbl">Challan / invoice no.</span><input type="text" id="dp_ch" value="'+esc(d.challan)+'"></label>'+
+      '<label class="f"><span class="lbl">Date &amp; time</span><input type="datetime-local" id="dp_ts" value="'+esc(d.ts)+'"></label>'+
+      '<label class="f"><span class="lbl">Customer</span><input type="text" id="dp_cu" value="'+esc(d.customer)+'"></label>'+
+    '</div>'+
+    '<table class="dlines" style="margin-top:14px"><thead><tr><th>Item code</th><th>From</th><th class="n">Available</th><th class="n">Qty</th><th></th></tr></thead><tbody>'+
+    d.lines.map((l,i)=>{ const it=S.items[code(l.item)];
+      return '<tr><td style="min-width:180px">'+combo('dl_item_'+i,l.item,[],'Item code')+'<div class="hint" id="dl_h_'+i+'"></div></td>'+
+        '<td><select id="dl_src_'+i+'"><option value="order"'+(l.source!=='rack'?' selected':'')+'>Straight to order</option><option value="rack"'+(l.source==='rack'?' selected':'')+'>From rack</option></select></td>'+
+        '<td class="n" id="dl_av_'+i+'">'+(it?fmt(dispAvail(it,l.source)):'—')+'</td>'+
+        '<td style="width:120px"><input type="number" id="dl_qty_'+i+'" step="any" min="0" inputmode="decimal" value="'+esc(l.qty)+'"></td>'+
+        '<td><button class="link" data-dlrm="'+i+'" title="Remove line">remove</button></td></tr>'; }).join('')+
+    '</tbody></table>'+
+    '<div class="row" style="margin-top:10px"><button class="btn alt sm" id="dp_add">Add line</button><span class="hint" id="dp_tot"></span></div>'+
+    '<div id="dp_live"></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="dp_save">Save dispatch</button>'+
+    '<label class="row" style="gap:6px;font-size:.86rem;color:var(--ink-2)"><input type="checkbox" id="dp_force" style="width:auto"> Force (ignore balance checks)</label></div></div>'+
+    '<div class="card"><h2>Ready to dispatch</h2>'+(ready.length?'<table><thead><tr><th>Item</th><th>Model</th><th class="n">Straight to order</th><th class="n">On rack</th><th class="n">'+(od?monthShort(od.s.month)+' still needs':'')+'</th><th></th></tr></thead><tbody>'+
+      ready.map(i=>{ const r=need(i.code); return '<tr><td class="code"><button class="link" data-item="'+esc(i.code)+'">'+esc(i.code)+'</button></td><td style="font-size:.84rem">'+esc(modelFor(i.code))+'</td>'+
+        '<td class="n">'+fmt(Math.max(0,i.orderAwait))+'</td><td class="n">'+fmt(Math.max(0,i.stockBal))+'</td><td class="n">'+(r?fmt(Math.max(0,r.total-r.dispatched)):'—')+'</td>'+
+        '<td style="text-align:right"><button class="link" data-dpadd="'+esc(i.code)+'">add line</button></td></tr>'; }).join('')+'</tbody></table>'
+      :'<p class="sub" style="margin:0">Nothing is packed and waiting. Packed pieces appear here until they are dispatched.</p>')+'</div>'+
+    '<div class="card"><h2>Recent dispatches</h2>'+(recent.length?'<table><tbody>'+recent.map(g=>'<tr><td class="code">#'+esc(g.k)+'</td><td>'+dt(g.ts)+'</td><td class="n">'+g.lines+' lines</td><td class="n"><b>'+fmt(g.qty)+'</b> pcs</td>'+
+      '<td style="text-align:right"><button class="link" data-dprec="'+esc(g.k)+'">open in records</button></td></tr>').join('')+'</tbody></table>':'<p class="sub" style="margin:0">No dispatches logged yet.</p>')+'</div>';
+}
+function readDispatch(){
+  const d=dispState(), g=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  d.challan=norm(g('dp_ch')); d.ts=g('dp_ts')||d.ts; d.customer=norm(g('dp_cu'));
+  d.lines.forEach((l,i)=>{ l.item=g('dl_item_'+i); l.qty=g('dl_qty_'+i); l.source=g('dl_src_'+i)||l.source; });
+  return d;
+}
+function checkDispatch(d){
+  const errs=[], warns=[], use={}; let total=0;
+  if(!d.challan) errs.push('Challan / invoice number is required.');
+  const lines=d.lines.filter(l=>norm(l.item)||num(l.qty));
+  if(!lines.length) errs.push('Add at least one line.');
+  lines.forEach((l,i)=>{ const c=code(l.item), q=num(l.qty), it=S.items[c];
+    if(!c){ errs.push('Line '+(i+1)+': item code is missing.'); return; }
+    if(!(q>0)){ errs.push('Line '+(i+1)+' ('+c+'): quantity must be more than zero.'); return; }
+    total+=q;
+    const k=c+'|'+l.source; use[k]=(use[k]||0)+q;
+    if(!it){ errs.push(c+': nothing has been packed for this code yet.'); return; }
+    const av=dispAvail(it,l.source);
+    if(use[k]>av) errs.push(c+': only '+fmt(av)+' pcs '+(l.source==='rack'?'on the rack':'packed straight to order and waiting')+'. You are dispatching '+fmt(use[k])+'.');
+  });
+  if(d.challan && DB.ledger.some(e=>e.stage==='dispatch'&&!e.voided&&e.challan===d.challan)) warns.push('Challan '+d.challan+' already has dispatch lines. Save again only if these are additional lines on the same challan.');
+  return {errs,warns,total,lines};
+}
+function dispLive(){
+  const d=readDispatch(), r=checkDispatch(d);
+  d.lines.forEach((l,i)=>{ const it=S.items[code(l.item)], av=document.getElementById('dl_av_'+i), h=document.getElementById('dl_h_'+i);
+    if(av) av.textContent=it?fmt(dispAvail(it,l.source)):'—';
+    if(h) h.textContent=it?(modelFor(code(l.item))||'')+' · order '+fmt(Math.max(0,it.orderAwait))+' · rack '+fmt(Math.max(0,it.stockBal)):(l.item?'Unknown code':''); });
+  const t=document.getElementById('dp_tot'); if(t) t.textContent=r.total?fmt(r.total)+' pcs on this challan':'';
+  const box=document.getElementById('dp_live'); if(box&&(d.challan||r.total)) showChecks(box,r); else if(box) box.innerHTML='';
+}
+function afterDispatch(){
+  const d=dispState();
+  d.lines.forEach((l,i)=>bindCombo('dl_item_'+i, itemOptionsReady, ()=>dispLive()));
+  document.querySelectorAll('#view input, #view select').forEach(el=>{ el.addEventListener('input',dispLive); el.addEventListener('change',dispLive); });
+  document.getElementById('dp_add').onclick=()=>{ readDispatch(); d.lines.push(newDispLine('')); render(); };
+  document.querySelectorAll('[data-dlrm]').forEach(b=>b.onclick=()=>{ readDispatch(); d.lines.splice(+b.dataset.dlrm,1); if(!d.lines.length) d.lines.push(newDispLine('')); render(); });
+  document.querySelectorAll('[data-dpadd]').forEach(b=>b.onclick=()=>{ readDispatch(); const c=b.dataset.dpadd;
+    if(d.lines.length===1&&!d.lines[0].item) d.lines=[]; d.lines.push(newDispLine(c)); render(); });
+  document.querySelectorAll('[data-dprec]').forEach(b=>b.onclick=()=>{ ui.filters.q=b.dataset.dprec==='(no challan)'?'':b.dataset.dprec; ui.filters.stage='dispatch'; go('records'); });
+  document.getElementById('dp_save').onclick=()=>{
+    const dd=readDispatch(), r=checkDispatch(dd), force=document.getElementById('dp_force').checked;
+    if(r.errs.length&&!force){ dispLive(); toast(r.errs[0],'bad',7000); return; }
+    if(r.warns.length&&!force&&!confirm(r.warns.join('\n\n')+'\n\nSave anyway?')) return;
+    const ts=new Date(dd.ts||Date.now()).toISOString();
+    addEvents(r.lines.map(l=>({ts, stage:'dispatch', item:code(l.item), worker:dd.customer, qty:num(l.qty), qty2:0,
+      source:l.source==='rack'?'rack':'order', challan:dd.challan, note:'', forced:force||undefined})));
+    DB.settings=DB.settings||{}; DB.settings.customer=dd.customer;
+    toast('Challan '+dd.challan+' saved · '+r.lines.length+' lines · '+fmt(r.total)+' pcs.');
+    ui.disp=null; render();
+  };
+  dispLive();
+}
+const itemOptionsReady=()=>itemList().filter(i=>i.ready>0).map(i=>({v:i.code, meta:'order '+fmt(Math.max(0,i.orderAwait))+' · rack '+fmt(Math.max(0,i.stockBal))}));
+function addEvents(list){
+  const now=new Date().toISOString(), dev=deviceName();
+  list.forEach(ev=>DB.ledger.push(Object.assign({id:uid(),voided:false,createdAt:now,origin:dev},ev)));
+  DB.ledger.sort((a,b)=>a.ts.localeCompare(b.ts));
+  recompute(); snapshot(); touch();
+}
+
+/* ---------- 19k. Schedule + part number sync ---------- */
+async function schedFail(res){
+  const t=(await res.text().catch(()=>'')).slice(0,200);
+  SB.schedErr=(res.status===404||/factory_schedules|PGRST20/.test(t))
+    ? 'The schedules table is not in Supabase yet. Run the SQL in Step 1b on the Cloud sync screen.'
+    : 'Schedule sync failed ('+res.status+'): '+t;
+  return false;
+}
+async function sbPushSchedules(){
+  if(CUTTER) return true;
+  const since=sbCfg().lastSchedPush||'';
+  const rows=schedules().filter(s=>(s.rev||'')>since).map(s=>({id:s.id, month:s.month, data:s, rev:s.rev, device:deviceName()}));
+  if((DB.partsRev||'')>since) rows.push({id:'parts-master', month:'parts', data:{parts:parts()}, rev:DB.partsRev, device:deviceName()});
+  const del=(DB.deletedSchedules||[]).filter(Boolean);
+  if(!rows.length && !del.length) return true;
+  try{
+    if(del.length){
+      const res=await sbFetch('/rest/v1/factory_schedules?id=in.('+encodeURIComponent(del.map(x=>'"'+x.replace(/"/g,'')+'"').join(','))+')',
+        {method:'DELETE', headers:{'Prefer':'return=minimal'}});
+      if(!res.ok) return schedFail(res);
+    }   // tombstones stay so another device's old copy is never re-imported
+    if(rows.length){
+      const res=await sbFetch('/rest/v1/factory_schedules',{method:'POST',
+        headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(rows)});
+      if(!res.ok) return schedFail(res);
+    }
+  }catch(e){ SB.schedErr='Schedule sync failed: '+(e.message||e); return false; }
+  DB.sync.lastSchedPush=new Date().toISOString(); SB.schedErr=''; return true;
+}
+async function sbPullSchedules(full){
+  let res; const since=full?'':(sbCfg().lastSchedPull||'');
+  try{ res=await sbFetch('/rest/v1/factory_schedules?select=id,rev,data,updated_at'+(since?'&updated_at=gt.'+encodeURIComponent(since):'')); }
+  catch(e){ return {ok:false,changed:0}; }
+  if(!res.ok){ await schedFail(res); return {ok:false,changed:0}; }
+  const rows=await res.json(); let changed=0;
+  const dels=DB.deletedSchedules||[];
+  rows.forEach(r=>{
+    if(r.updated_at&&r.updated_at>(DB.sync.lastSchedPull||'')) DB.sync.lastSchedPull=r.updated_at;
+    if(!r.data||dels.indexOf(r.id)!==-1) return;
+    if(r.id==='parts-master'){
+      const extra=mergeParts((r.data&&r.data.parts)||{}); changed++;
+      DB.partsRev = extra ? new Date().toISOString() : (r.rev>(DB.partsRev||'')?r.rev:DB.partsRev);
+      return;
+    }
+    const cur=schedules().find(s=>s.id===r.id||s.month===r.data.month);
+    if(!cur){ schedules().push(r.data); changed++; }
+    else if((r.rev||'')>(cur.rev||'')){ Object.assign(cur,r.data); changed++; }
+  });
+  SB.schedErr=''; return {ok:true,changed};
+}
+async function fetchRole(){
+  try{
+    const res=await sbFetch('/rest/v1/app_users?select=role');
+    if(!res.ok){ SB.role=''; return; }       // table missing: roles not set up yet
+    const rows=await res.json(); SB.role=rows.length?rows[0].role:'none';
+  }catch(e){ SB.role=''; }
+}
+function rolesSQL(admins,cutters){
+  const q=s=>"'"+String(s).trim().toLowerCase().replace(/'/g,"''")+"'";
+  const L=[
+   '-- Factory OS: schedules, part numbers and cutter access. Safe to run more than once.',
+   'create table if not exists factory_schedules (',
+   '  id text primary key, month text, data jsonb not null,',
+   '  rev text, device text, updated_at timestamptz default now()',');',
+   'drop trigger if exists t3 on factory_schedules;',
+   'create trigger t3 before insert or update on factory_schedules',
+   '  for each row execute function touch_updated();',
+   'alter table factory_events add column if not exists created_by uuid default auth.uid();',
+   'create table if not exists app_users (',
+   '  email text primary key,',
+   "  role text not null check (role in ('admin','cutter'))",');','',
+   '-- 1. Admins first, so nobody is locked out when the old rules are replaced.',
+   'insert into app_users (email, role) values',
+   admins.map(e=>'  ('+q(e)+", 'admin')").join(',\n'),
+   "on conflict (email) do update set role = 'admin';"];
+  if(cutters.length) L.push('insert into app_users (email, role) values', cutters.map(e=>'  ('+q(e)+", 'cutter')").join(',\n'), 'on conflict (email) do nothing;');
+  L.push('','create or replace function app_role() returns text',
+   'language sql stable security definer set search_path = public as $$',
+   "  select role from app_users where email = lower(coalesce(auth.jwt() ->> 'email', ''))",'$$;','',
+   'alter table app_users enable row level security;','alter table factory_schedules enable row level security;',
+   'alter table factory_events enable row level security;','alter table factory_meta enable row level security;','');
+  [['app_users','read own role'],['app_users','admins manage users'],['factory_events','signed in only'],['factory_events','admin all'],
+   ['factory_events','cutter read'],['factory_events','cutter add cutting'],['factory_events','cutter fix own cutting'],
+   ['factory_meta','signed in only'],['factory_meta','admin all'],['factory_schedules','admin all'],['factory_schedules','cutter read']]
+   .forEach(p=>L.push('drop policy if exists "'+p[1]+'" on '+p[0]+';'));
+  L.push('',
+   'create policy "read own role" on app_users for select to authenticated',
+   "  using (email = lower(coalesce(auth.jwt() ->> 'email', '')));",
+   'create policy "admins manage users" on app_users for all to authenticated',
+   "  using (app_role() = 'admin') with check (app_role() = 'admin');");
+  ['factory_events','factory_meta','factory_schedules'].forEach(t=>L.push(
+   'create policy "admin all" on '+t+' for all to authenticated',"  using (app_role() = 'admin') with check (app_role() = 'admin');"));
+  L.push(
+   'create policy "cutter read" on factory_events for select to authenticated',
+   "  using (app_role() = 'cutter' and stage in ('cutting','prework','tested','packed','stockout','dispatch'));",
+   'create policy "cutter add cutting" on factory_events for insert to authenticated',
+   "  with check (app_role() = 'cutter' and stage = 'cutting');",
+   'create policy "cutter fix own cutting" on factory_events for update to authenticated',
+   "  using (app_role() = 'cutter' and stage = 'cutting' and created_by = auth.uid())",
+   "  with check (app_role() = 'cutter' and stage = 'cutting' and created_by = auth.uid());",
+   'create policy "cutter read" on factory_schedules for select to authenticated',"  using (app_role() = 'cutter');",'',
+   '-- Check: your admin emails must be listed here before you close the editor.',
+   'select * from app_users order by role, email;');
+  return L.join('\n');
+}
+function rolesCard(){
+  const R=ui.roles||(ui.roles={admins:(sbCfg().email||''), cutters:''});
+  const adm=R.admins.split(/[\s,;]+/).filter(Boolean), cut=R.cutters.split(/[\s,;]+/).filter(Boolean);
+  const bad=adm.concat(cut).filter(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+  return '<div class="card"><h2>Step 1b · Schedules, part numbers and cutter logins</h2>'+
+    '<p class="sub">Run once, after Step 1. It adds the schedules table and replaces “signed in only” with two roles: <b>admin</b> sees everything; <b>cutter</b> can add cutting and read the schedule, nothing else. Create each person in Supabase → Authentication → Users first.</p>'+
+    '<div class="fields"><label class="f"><span class="lbl">Admin emails (you, your father)</span><textarea id="rl_a" rows="2">'+esc(R.admins)+'</textarea></label>'+
+    '<label class="f"><span class="lbl">Cutter emails</span><textarea id="rl_c" rows="2">'+esc(R.cutters)+'</textarea></label></div>'+
+    (bad.length?'<div class="msg err">Not an email: '+bad.map(esc).join(', ')+'</div>':'')+
+    (!adm.length?'<div class="msg err"><b>Add at least one admin email.</b> Without it, running this SQL locks everyone out.</div>'
+      :'<textarea id="rl_sql" rows="9" spellcheck="false" style="font-family:var(--font-data);font-size:.78rem;white-space:pre;overflow:auto;margin-top:10px">'+esc(rolesSQL(adm,cut))+'</textarea>'+
+       '<div class="row" style="margin-top:10px"><button class="btn alt sm" id="rl_copy"'+(bad.length?' disabled':'')+'>Copy the SQL</button>'+
+       '<span class="hint">After running it, the last line must list your admin emails.</span></div>')+
+    (SB.schedErr?'<div class="msg err">'+esc(SB.schedErr)+'</div>':'')+'</div>'+
+    '<div class="card"><h2>Step 6 · Cutter phone</h2>'+
+    '<p class="sub">Open this link on the cutter’s phone. It fills in the project URL and key; he only types his own email and password. The key in the link is the public anon key, which is safe only because of the rules in Step 1b.</p>'+
+    '<div class="row"><button class="btn alt sm" id="rl_link">Copy cutter setup link</button><span class="hint" id="rl_out"></span></div></div>';
+}
+function afterRoles(){
+  const R=ui.roles; if(!R) return;
+  const a=document.getElementById('rl_a'), c=document.getElementById('rl_c');
+  if(a) a.onchange=()=>{ R.admins=a.value; render(); };
+  if(c) c.onchange=()=>{ R.cutters=c.value; render(); };
+  const cp=document.getElementById('rl_copy');
+  if(cp) cp.onclick=()=>{ const t=document.getElementById('rl_sql'); t.select();
+    try{ document.execCommand('copy'); toast('SQL copied. Paste it into the Supabase SQL editor and run it.'); }catch(e){ toast('Select the text and copy it.','warn'); } };
+  const ln=document.getElementById('rl_link');
+  if(ln) ln.onclick=()=>{
+    if(!sbOn()) return toast('Save the connection at Step 2 first.','warn');
+    if(!/^https?:/.test(location.protocol)) return toast('Open Factory OS from its web address (Vercel), not from a file, to make this link.','warn',8000);
+    const link=location.origin+'/cutter#setup='+encodeURIComponent(btoa(JSON.stringify({u:sbCfg().url,k:sbCfg().key})));
+    const out=document.getElementById('rl_out'); out.textContent=link;
+    try{ navigator.clipboard.writeText(link).then(()=>toast('Cutter setup link copied. Send it to his phone.')); }catch(e){} };
+}
+
+/* ---------- 19l. Cutter app ---------- */
+function cutterState(){ return ui.cut||(ui.cut={sel:'',val:'',q:'',other:''}); }
+function cutterToday(){
+  const t=new Date(); t.setHours(0,0,0,0); const from=t.toISOString(), dev=deviceName();
+  return DB.ledger.filter(e=>e.stage==='cutting'&&e.ts>=from&&e.origin===dev).sort((a,b)=>b.ts.localeCompare(a.ts));
+}
+function vCutter(){
+  const c=sbCfg(), signed=sessionAlive()||!!readRT(), st=cutterState();
+  const head='<div class="cut-top"><h1>Cutting</h1>'+(DB.settings.cutterName?'<span class="hint">'+esc(DB.settings.cutterName)+' · <button class="link" id="ct_name">change</button></span>':'')+'</div>';
+  if(!sbOn()) return head+'<div class="card"><h2>Set up this phone</h2><p class="sub">Open the cutter setup link the office sent you. Or type the two values below.</p>'+
+    '<div class="fields"><label class="f"><span class="lbl">Project URL</span><input type="text" id="ct_url"></label>'+
+    '<label class="f"><span class="lbl">Key</span><input type="text" id="ct_key"></label></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="ct_conn">Save</button></div></div>';
+  if(!signed) return head+'<div class="card"><h2>Sign in</h2><div class="fields">'+
+    '<label class="f"><span class="lbl">Email</span><input type="text" id="ct_em" value="'+esc(c.email||'')+'" autocomplete="username"></label>'+
+    '<label class="f"><span class="lbl">Password</span><input type="password" id="ct_pw" autocomplete="current-password"></label></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="ct_in">Sign in</button></div></div>';
+  if(!DB.settings.cutterName) return head+'<div class="card"><h2>Your name</h2><p class="sub">Shown on every piece you log.</p>'+
+    '<input type="text" id="ct_nm" placeholder="Ravi"><div class="row" style="margin-top:12px"><button class="btn" id="ct_nmsave">Save</button></div></div>';
+  if(SB.role==='none') return head+'<div class="msg err"><b>This login has no factory role.</b> Ask the office to add your email as a cutter (Cloud sync → Step 1b).</div>';
+  const today=cutterToday(), todayQty=today.filter(e=>!e.voided).reduce((a,e)=>a+num(e.qty),0);
+  const dirty=dirtyEvents().length, od=openDerived();
+  let h=head+'<div class="cut-stats"><div><b>'+fmt(todayQty)+'</b><span>cut today</span></div>'+
+    '<div><b>'+(dirty?dirty:'✓')+'</b><span>'+(dirty?'waiting to send':'all sent to office')+'</span></div>'+
+    (od?'<div><b>'+fmt(od.toCut)+'</b><span>still to cut in '+monthShort(od.s.month)+'</span></div>':'')+'</div>';
+  if(st.sel){
+    const r=od&&od.rows.find(x=>x.code===st.sel);
+    h+='<div class="card pad-card" style="--mc:'+(od?monthColor(od.s.month):'var(--ink)')+'"><div class="row" style="justify-content:space-between"><div><div class="mono" style="font-size:1.3rem">'+esc(st.sel)+'</div>'+
+      '<div class="hint">'+esc((r&&r.model)||modelFor(st.sel)||'')+'</div></div>'+(r?'<div style="text-align:right"><b class="mono" style="font-size:1.3rem">'+fmt(r.toCut)+'</b><div class="hint">still to cut</div></div>':'')+'</div>'+
+      '<div class="padout" id="ct_out">'+(st.val||'0')+'</div><div class="pad">'+
+      ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn" id="ct_save" style="flex:1;padding:16px">Save '+(st.val?fmt(+st.val)+' pcs':'')+'</button>'+
+      '<button class="btn alt" id="ct_cancel">Cancel</button></div></div>';
+  }
+  if(!od) h+='<div class="msg info">No schedule yet. The office imports it each month. You can still log cutting for any model below.</div>';
+  const q=norm(st.q).toLowerCase();
+  const rows=od?od.rows.filter(r=>r.remaining>0&&(!q||(r.code+' '+(r.model||'')+' '+sldFor(r.code).join(' ')).toLowerCase().indexOf(q)!==-1))
+      .sort((a,b)=>(b.urgentOpen-a.urgentOpen)||((b.toCut>0)-(a.toCut>0))||(b.toCut-a.toCut)):[];
+  h+='<input type="text" id="ct_q" value="'+esc(st.q)+'" placeholder="Find a model" style="margin:6px 0 10px">'+
+    rows.slice(0,150).map(r=>{ const cover=Math.min(100,(r.supplied+r.packed+r.inMaking)/(r.total||1)*100);
+      return '<div class="cl-row'+(r.toCut?'':' dim')+'" data-cpick="'+esc(r.code)+'" style="--mc:'+monthColor(od.s.month)+'">'+
+        '<div><div class="mono">'+esc(r.code)+(r.urgentOpen?' <span class="utag">urgent</span>':'')+'</div><div class="hint">'+esc(r.model||'')+'</div>'+
+        '<div class="sbar thin" style="margin-top:6px"><span style="width:'+cover+'%;background:'+C_MAKING+'"></span></div></div>'+
+        '<div class="tc">'+(r.toCut?fmt(r.toCut):'✓')+'<small>'+(r.toCut?'to cut':'enough in making')+'</small></div></div>'; }).join('')+
+    '<div class="card" style="margin-top:12px"><h2>Model not in the list</h2><div class="row"><input type="text" id="ct_other" placeholder="Harsha code" style="flex:1">'+
+    '<button class="btn alt" id="ct_otherbtn">Enter qty</button></div></div>'+
+    '<div class="card"><h2>Today</h2>'+(today.length?'<table><tbody>'+today.map(e=>'<tr class="'+(e.voided?'void':'')+'"><td>'+new Date(e.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</td>'+
+      '<td class="code">'+esc(e.item)+'</td><td class="n">'+fmt(e.qty)+'</td><td style="text-align:right"><button class="link" data-cvoid="'+e.id+'">'+(e.voided?'restore':'cancel')+'</button></td></tr>').join('')+'</tbody></table>'
+      :'<p class="sub" style="margin:0">Nothing logged today yet.</p>')+'</div>';
+  return h;
+}
+function afterCutter(){
+  const st=cutterState(), g=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  on('ct_conn',()=>{ DB.sync.url=norm(g('ct_url')).replace(/\/+$/,''); DB.sync.key=norm(g('ct_key')); DB.sync.mode='cloud'; touch(); render(); });
+  on('ct_in',async()=>{ const ok=await sbSignIn(norm(g('ct_em')),g('ct_pw'));
+    if(!ok) return toast(SB.lastErr||'Sign in failed.','bad',8000);
+    DB.sync.mode='cloud'; SB.role=undefined; await fetchRole(); sbAutoStart(); render(); });
+  on('ct_nmsave',()=>{ const n=norm(g('ct_nm')); if(!n) return toast('Type your name.','warn'); DB.settings.cutterName=n; touch(); render(); });
+  on('ct_name',()=>{ const n=prompt('Your name', DB.settings.cutterName||''); if(n===null) return; DB.settings.cutterName=norm(n)||DB.settings.cutterName; touch(); render(); });
+  if(sbOn() && (sessionAlive()||readRT()) && SB.role===undefined){ SB.role=null; fetchRole().then(render); }
+  const q=document.getElementById('ct_q');
+  if(q) q.oninput=()=>{ st.q=q.value; const p=q.selectionStart; render(); const n=document.getElementById('ct_q'); n.focus(); n.setSelectionRange(p,p); };
+  document.querySelectorAll('[data-cpick]').forEach(el=>el.onclick=()=>{ st.sel=el.dataset.cpick; st.val=''; render(); window.scrollTo(0,0); });
+  on('ct_otherbtn',()=>{ const c=code(g('ct_other')); if(!c) return toast('Type the Harsha code.','warn'); st.sel=c; st.val=''; render(); window.scrollTo(0,0); });
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
+    if(k==='C') st.val=''; else if(k==='⌫') st.val=st.val.slice(0,-1); else if(st.val.length<6) st.val=(st.val==='0'?'':st.val)+k;
+    document.getElementById('ct_out').textContent=st.val||'0';
+    document.getElementById('ct_save').textContent='Save '+(st.val?fmt(+st.val)+' pcs':''); });
+  on('ct_cancel',()=>{ st.sel=''; st.val=''; render(); });
+  on('ct_save',()=>{
+    const qty=+st.val||0; if(!(qty>0)) return toast('Enter how many pieces you cut.','warn');
+    const od=openDerived(), r=od&&od.rows.find(x=>x.code===st.sel);
+    if(r&&r.toCut>0&&qty>r.toCut&&!confirm(fmt(qty)+' is more than the '+fmt(r.toCut)+' still needed for '+st.sel+'. Save anyway?')) return;
+    if(r&&r.toCut===0&&!confirm('Enough of '+st.sel+' is already in making for this month. Save anyway?')) return;
+    addEvent({ts:new Date().toISOString(), stage:'cutting', item:st.sel, worker:DB.settings.cutterName, qty, qty2:0, note:'cutter app'});
+    toast(fmt(qty)+' pcs of '+st.sel+' saved.'); st.sel=''; st.val=''; render(); });
+  document.querySelectorAll('[data-cvoid]').forEach(b=>b.onclick=()=>toggleVoid(b.dataset.cvoid));
+}
+document.addEventListener('keydown',e=>{
+  if(!CUTTER) return; const st=cutterState(); if(!st.sel) return;
+  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(/^\d$/.test(e.key)&&st.val.length<6){ st.val=(st.val==='0'?'':st.val)+e.key; }
+  else if(e.key==='Backspace'){ st.val=st.val.slice(0,-1); }
+  else if(e.key==='Enter'){ const b=document.getElementById('ct_save'); if(b) b.click(); return; }
+  else return;
+  e.preventDefault(); const o=document.getElementById('ct_out'); if(o) o.textContent=st.val||'0';
+  const s=document.getElementById('ct_save'); if(s) s.textContent='Save '+(st.val?fmt(+st.val)+' pcs':'');
+});
+
 
 /* ---------- 16. WIRING ---------- */
 document.getElementById('btnSearch').onclick=()=>searchModal('');
@@ -2026,8 +3319,9 @@ try{ const fs=localStorage.getItem('harsha_fs'); if(fs) document.documentElement
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); save(); toast('Saved.'); }
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
-  if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); searchModal(''); return; }
-  if(e.key==='/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); searchModal(''); }
+  if(!CUTTER&&(e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); searchModal(''); return; }
+  if(e.key==='/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !CUTTER){ e.preventDefault();
+    const sq=route==='schedule'&&document.getElementById('sc_q'); if(sq) sq.focus(); else searchModal(''); }
 });
 window.addEventListener('beforeunload',e=>{
   saveLocal();
@@ -2038,6 +3332,7 @@ window.addEventListener('beforeunload',e=>{
   if(!fileHandle && DB.ledger.length){ e.preventDefault(); e.returnValue=''; }
 });
 document.addEventListener('click',e=>{
+  if(CUTTER) return;
   const t=e.target.closest('[data-item]'); if(t) itemCard(t.dataset.item);
 });
 window.closeModal=closeModal;
