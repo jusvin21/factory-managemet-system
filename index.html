@@ -209,6 +209,11 @@ tr.void td{opacity:.42;text-decoration:line-through}
 .srow:hover{background:var(--panel-2)}
 .srow:focus-visible{box-shadow:inset 4px 0 0 var(--copper);background:var(--panel-2)}
 .srow.open{background:var(--panel-2);border-bottom-color:transparent}
+.srow.complete{background:#EAF5E8;box-shadow:inset 4px 0 0 #2E7D32}
+.srow.complete:hover,.srow.complete.open{background:#DFEFDC}
+.srow.complete .sc-model .ln{color:#25602A}
+.srow.complete .sc-nums span:first-child{color:#25602A;font-weight:600}
+.sbar.done{background:#2E7D32}
 .sc-code .mono{font-weight:600}
 .utag{display:inline-block;margin-left:6px;font-size:.62rem;font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;background:var(--bad-soft);color:var(--bad);padding:1px 6px;border-radius:2px;white-space:nowrap}
 .moved{display:inline-block;width:8px;height:8px;border-radius:50%;background:#378ADD;margin-left:6px;vertical-align:1px}
@@ -2265,7 +2270,8 @@ function afterCloud(){
    ========================================================================= */
 const MONTH_COLORS=['#C0582B','#8E3B8C','#4E8A2E','#B8860B','#2B7A8C','#A83A4A',
                     '#6B7A1F','#7A4FB0','#B5652E','#B04A7A','#1D9E75','#7F77DD'];
-const C_MAKING='#378ADD', C_SUPPLIED='#B4B2A9', C_DISP='#2F3E5C';
+const C_MAKING='#378ADD', C_SUPPLIED='#B4B2A9', C_DISP='#2F3E5C', C_DONE='#2E7D32';
+function isComplete(r){ return r.remaining<=0; }
 function monthColor(mk){ const m=+String(mk||'').split('-')[1]; return MONTH_COLORS[(m-1+12)%12]||'#59606A'; }
 function monthShort(mk){ const p=String(mk).split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-IN',{month:'short'}); }
 const BRANDS=[['Hero',/hero/i],['Bajaj',/bajaj/i],['TVS',/\btvs\b/i],['Honda',/honda/i],['Suzuki',/suzuki/i],
@@ -2624,14 +2630,14 @@ function karigarHolding(c){
 
 /* ---------- 19f. Schedule tab ---------- */
 const SCH_STATUS=[['all','All'],['urgent','Urgent'],['new','Not started'],['cutting','Cutting'],['packing','Packing'],
-                  ['done','Done'],['over','Over'],['surplus','Surplus'],['short','Closed short']];
+                  ['done','Done'],['over','Done + extra'],['surplus','Surplus'],['short','Closed short']];
 function schState(){ return ui.sch||(ui.sch={month:'',q:'',status:'all',brand:'all',sort:'urgent',open:''}); }
 function statusChip(r,col){
   const chip=(bg,fg,t)=>'<span class="schip" style="background:'+bg+';color:'+fg+'">'+t+'</span>';
   let h;
   switch(r.status){
-    case 'done': h=chip('#E3F1E1','#25602A','Done'); break;
-    case 'over': h=chip('#FBF0DC','#7A4A0B','Over '+fmt(-r.remaining)); break;
+    case 'done': h=chip(C_DONE,'#fff','\u2713 Done'); break;
+    case 'over': h=chip(C_DONE,'#fff','\u2713 Done +'+fmt(-r.remaining)); break;
     case 'short': h=chip('var(--bad-soft)','var(--bad)','Short '+fmt(r.remaining)); break;
     case 'packing': h='<span class="schip tint" style="--mc:'+col+'">Packing</span>'; break;
     case 'cutting': h=chip('#E6F1FB','#0C447C','Cutting'); break;
@@ -2646,6 +2652,7 @@ function schLine(r){
   return fmt(r.done)+' of '+fmt(r.total)+' · '+fmt(r.remaining)+' left · '+(r.inMaking?fmt(r.inMaking)+' in making · ':'')+fmt(r.toCut)+' to cut';
 }
 function schBar(r,col){
+  if(isComplete(r)) return '<div class="sbar done" title="Complete \u00b7 '+fmt(r.done)+' of '+fmt(r.total)+'"><span style="width:100%;background:'+C_DONE+'"></span></div>';
   const t=r.total||1, p=v=>Math.max(0,Math.min(100,v/t*100));
   const sup=Math.min(r.supplied,r.total), pk=Math.min(r.packed,Math.max(0,r.total-sup)), mk=Math.min(r.inMaking,Math.max(0,r.total-sup-pk));
   return '<div class="sbar" title="Supplied before '+fmt(r.supplied)+' · packed '+fmt(r.packed)+' · in making '+fmt(r.inMaking)+' · to cut '+fmt(r.toCut)+'">'+
@@ -2654,7 +2661,7 @@ function schBar(r,col){
 }
 function schRow(d,r){
   const col=monthColor(d.s.month), id=d.s.month+'|'+r.code, isOpen=schState().open===id;
-  return '<div class="srow'+(isOpen?' open':'')+'" tabindex="0" data-srow="'+esc(id)+'" data-hc="'+esc(r.code)+'">'+
+  return '<div class="srow'+(isOpen?' open':'')+(isComplete(r)?' complete':'')+'" tabindex="0" data-srow="'+esc(id)+'" data-hc="'+esc(r.code)+'">'+
     '<div class="sc-code"><span class="mono">'+esc(r.code)+'</span>'+(r.moved?'<i class="moved" title="Moved in the last hour"></i>':'')+
       (r.urgentOpen?'<span class="utag">urgent '+fmt(r.urgent)+'</span>':'')+'</div>'+
     '<div class="sc-model"><div class="nm">'+(r.model?esc(r.model):'<span style="color:var(--ink-3)">'+esc(r.sld||sldFor(r.code)[0]||'Model name not on file')+'</span>')+'</div><div class="ln">'+schLine(r)+'</div></div>'+
