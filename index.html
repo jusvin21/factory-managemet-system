@@ -800,6 +800,7 @@ const VIEWS={
   dispatch:{name:'Dispatch',         render:vDispatch},
   floor   :{name:'Factory floor',    render:vFloor},
   stock   :{name:'Rack stock',       render:vStock},
+  balance :{name:'Balance',          render:vBalance},
   people  :{name:'Worker record',    render:vPeople},
   job     :{name:'Send / receive',   render:vJob},
   ledger  :{name:'Job work ledger',  render:vLedger},
@@ -808,7 +809,7 @@ const VIEWS={
   cloud   :{name:'Cloud sync',       render:vCloud}
 };
 const NAV=[
-  {head:'Factory process', keys:['schedule','log','dispatch','floor','stock','people']},
+  {head:'Factory process', keys:['schedule','log','dispatch','floor','stock','balance','people']},
   {head:'Job work',        keys:['job','ledger']},
   {head:'Everything else', keys:['records','data','cloud']}
 ];
@@ -828,6 +829,7 @@ function render(){
     dispatch:Object.values(S.items).filter(i=>i.ready>0).length,
     floor  :Object.values(S.items).filter(i=>i.inFactory>0).length,
     stock  :Object.values(S.items).filter(i=>i.stockBal>0).length,
+    balance:Object.values(S.items).filter(i=>i.received>0&&i.received-i.toOrder>0).length,
     ledger :openLines(),
     records:DB.ledger.length
   };
@@ -847,6 +849,7 @@ function render(){
   if(route==='cloud')   afterCloud();
   if(route==='schedule') afterSchedule();
   if(route==='dispatch') afterDispatch();
+  if(route==='balance') afterBalance();
 }
 
 /* ---------- 9. VIEW: FACTORY WORK ---------- */
@@ -1002,6 +1005,54 @@ function vStock(){
     '<td class="n">'+fmt(i.toOrder)+'</td><td style="color:var(--ink-3);font-size:.82rem">'+dOnly(i.last)+'</td></tr>').join('')
    :'<tr><td colspan="7" style="padding:24px;color:var(--ink-3)">Nothing packed yet.</td></tr>')+
   '</tbody></table></div>';
+}
+
+/* ---------- 11b. VIEW: BALANCE ----------
+   Pieces received back from job work that did not go straight to order.
+   Balance = received - straight to order. Pieces packed to a rack stay in it.
+   Cutting is untouched: floor balance still starts from the cutting entry. */
+function balanceRows(){
+  const q=(ui.balQ||'').trim().toUpperCase();
+  return itemList().filter(i=>i.received>0 && i.received-i.toOrder>0)
+    .map(i=>Object.assign({model:modelFor(i.code), sld:sldFor(i.code).join(' '), bal:i.received-i.toOrder}, i))
+    .filter(i=>!q || i.code.toUpperCase().includes(q) || i.model.toUpperCase().includes(q) || i.sld.toUpperCase().includes(q))
+    .sort((a,b)=>b.bal-a.bal);
+}
+function vBalance(){
+  const rows=balanceRows(), T=k=>rows.reduce((a,i)=>a+i[k],0);
+  return '<h1>Balance</h1><p class="sub stripe">Pieces <b>received</b> back from job work that did <b>not</b> go straight to order. Pieces packed to a rack are still counted here. Balance = received \u2212 straight to order.</p>'+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    stat('Codes with balance',rows.length)+
+    stat('Received',fmt(T('received')))+
+    stat('Straight to order',fmt(T('toOrder')))+
+    stat('Balance',fmt(T('bal')))+
+  '</div>'+
+  '<div class="row noprint" style="margin-bottom:10px;gap:8px;align-items:center">'+
+    '<input type="search" id="bal_q" placeholder="Filter by item, model or SLD" value="'+esc(ui.balQ||'')+'" style="max-width:280px">'+
+    '<span style="flex:1"></span>'+
+    '<button class="btn sm" id="bal_csv">Download CSV</button>'+
+    '<button class="btn alt sm" onclick="window.print()">Print</button></div>'+
+  '<div class="scroll"><table><thead><tr><th>Item</th><th>Model</th><th class="n">Received</th><th class="n">Straight to order</th>'+
+    '<th class="n">Balance</th><th class="n">Packed to rack</th><th class="n">On rack now</th><th class="n">Cut</th><th>Last move</th></tr></thead><tbody>'+
+  (rows.length? rows.map(i=>
+    '<tr><td class="code" style="white-space:nowrap"><button class="link" data-item="'+esc(i.code)+'">'+esc(i.code)+'</button></td>'+
+    '<td>'+esc(i.model||'\u2014')+'</td>'+
+    '<td class="n">'+fmt(i.received)+'</td><td class="n">'+fmt(i.toOrder)+'</td>'+
+    '<td class="n"><b style="color:var(--warn)">'+fmt(i.bal)+'</b></td>'+
+    '<td class="n">'+fmt(i.stored)+'</td><td class="n">'+fmt(i.stockBal)+'</td><td class="n">'+fmt(i.cut)+'</td>'+
+    '<td style="color:var(--ink-3);font-size:.82rem">'+dOnly(i.last)+'</td></tr>').join('')
+   : '<tr><td colspan="9" style="padding:24px;color:var(--ink-3)">'+(ui.balQ?'No balance matches that filter.':'No balance. Everything received went straight to order.')+'</td></tr>')+
+  '</tbody></table></div>';
+}
+function afterBalance(){
+  const q=document.getElementById('bal_q');
+  if(q) q.oninput=()=>{ ui.balQ=q.value; const pos=q.selectionStart; render(); const n=document.getElementById('bal_q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } };
+  const b=document.getElementById('bal_csv'); if(b) b.onclick=()=>{
+    const out=[['Item','Model','SLD No','Received','Straight to order','Balance','Packed to rack','On rack now','Cut','Last move']];
+    balanceRows().forEach(i=>out.push([i.code,i.model,i.sld,i.received,i.toOrder,i.bal,i.stored,i.stockBal,i.cut,dOnly(i.last)]));
+    download('balance-'+stamp()+'.csv',toCSV(out),'text/csv');
+    toast('Balance list saved to your Downloads folder.');
+  };
 }
 
 /* ---------- 12. JOB WORK: ENTRY, LEDGER, PAYMENTS ---------- */
@@ -1543,6 +1594,7 @@ function itemCard(c){
       '<div><b>At job work</b><span'+(it.withVendor<0?' class="bad"':'')+'>'+fmt(it.withVendor)+'</span></div>'+
       '<div><b>On rack</b><span'+(it.stockBal<0?' class="bad"':'')+'>'+fmt(it.stockBal)+'</span></div>'+
       '<div><b>Total still open</b><span'+(it.floorWip<0?' class="bad"':'')+'>'+fmt(it.floorWip)+'</span></div>'+
+      (it.received>0?'<div><b>Balance (recd \u2212 order)</b><span style="color:var(--warn);font-weight:600">'+fmt(it.received-it.toOrder)+'</span></div>':'')+
       '<div><b>Rack no.</b><span>'+esc(it.rack||'\u2014')+'</span></div>'+
     '</div>'+
 
