@@ -230,6 +230,13 @@ tr.void td{opacity:.42;text-decoration:line-through}
 .pbox{background:var(--panel);border:1px solid var(--rule);border-top:4px solid;border-radius:2px;padding:8px 6px;text-align:center}
 .pbox b{display:block;font-family:var(--font-data);font-size:1.3rem;font-weight:400}
 .pbox small{font-size:.7rem;color:var(--ink-2)}
+.mmoves{background:var(--panel);border:1px solid var(--rule-2);border-radius:2px;padding:6px 10px;margin:4px 0 10px;font-size:.84rem}
+.mmoves .mm-sum{font-family:var(--font-data);font-size:.78rem;color:var(--ink-2);margin-bottom:3px}
+.mmoves .mm-none{color:var(--ink-3)}
+.mmoves ul{list-style:none;margin:0;padding:0}
+.mmoves li{padding:2px 0;border-top:1px dashed var(--rule-2)}
+.mmoves .mm-d{display:inline-block;min-width:96px;font-family:var(--font-data);color:var(--ink-3);font-size:.78rem}
+tr.mm-row td{padding-top:0;border-top:0}
 .sdet-meta{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--ink-2)}
 .hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .hchip{font-size:.74rem;padding:3px 8px;border:1px solid var(--rule);border-left:4px solid var(--mc);background:var(--panel);border-radius:2px}
@@ -1554,11 +1561,25 @@ function editCard(id){
     closeModal(); render(); toast('Entry updated. All totals rebuilt.');
   };
 }
+/* Dated entries inside one schedule month that moved its "done" figure. */
+function monthMovesHTML(r){
+  const L=r.moves||[];
+  const sum='Done '+fmt(r.done)+' = '+(r.supplied?'supplied before import '+fmt(r.supplied)+' + ':'')+'packed '+fmt(r.packed)+' + from rack '+fmt(r.fromRack||0);
+  if(!L.length) return '<div class="mmoves"><div class="mm-sum">'+sum+'</div><div class="mm-none">No packing, stock out or dispatch in this month yet.</div></div>';
+  return '<div class="mmoves"><div class="mm-sum">'+sum+'</div><ul>'+L.map(e=>{
+    let t;
+    if(e.stage==='packed') t='<b>Packed '+fmt(num(e.qty)+num(e.qty2))+'</b>'+(num(e.qty)&&num(e.qty2)?' (rack '+fmt(num(e.qty))+' · order '+fmt(num(e.qty2))+')':(num(e.qty2)?' straight to order':' to rack'));
+    else if(e.stage==='stockout') t='<b style="color:'+C_RACK+'">Taken from rack −'+fmt(num(e.qty))+'</b>';
+    else t='Dispatched '+fmt(num(e.qty))+(e.source==='rack'?' <b style="color:'+C_RACK+'">from rack</b>':' (order)');
+    return '<li><span class="mm-d">'+dOnly(e.ts)+'</span>'+t+(e.worker?' · '+esc(e.worker):'')+(e.challan?' · #'+esc(e.challan):'')+'</li>';
+  }).join('')+'</ul></div>';
+}
 function schedHistoryHTML(c){
   const H=historyFor(c).reverse(); if(!H.length) return '';
   return '<h2 style="margin-top:16px">Schedule history</h2><table><thead><tr><th>Month</th><th class="n">Required</th><th class="n">Done</th><th class="n">Dispatched</th><th>Result</th></tr></thead><tbody>'+
     H.map(x=>{ const r=x.r; return '<tr><td><span class="hchip" style="--mc:'+monthColor(x.d.s.month)+'">'+monthLabel(x.d.s.month)+'</span></td>'+
-      '<td class="n">'+fmt(r.total)+'</td><td class="n">'+fmt(r.done)+'</td><td class="n">'+fmt(r.dispatched)+'</td><td>'+statusChip(r,monthColor(x.d.s.month))+'</td></tr>'; }).join('')+'</tbody></table>';
+      '<td class="n">'+fmt(r.total)+'</td><td class="n">'+fmt(r.done)+'</td><td class="n">'+fmt(r.dispatched)+'</td><td>'+statusChip(r,monthColor(x.d.s.month))+'</td></tr>'+
+      '<tr class="mm-row"><td colspan="5">'+monthMovesHTML(r)+'</td></tr>'; }).join('')+'</tbody></table>';
 }
 function itemCard(c){
   const it=S.items[c];
@@ -2322,7 +2343,7 @@ function afterCloud(){
    ========================================================================= */
 const MONTH_COLORS=['#C0582B','#8E3B8C','#4E8A2E','#B8860B','#2B7A8C','#A83A4A',
                     '#6B7A1F','#7A4FB0','#B5652E','#B04A7A','#1D9E75','#7F77DD'];
-const C_MAKING='#378ADD', C_SUPPLIED='#B4B2A9', C_DISP='#2F3E5C', C_DONE='#2E7D32';
+const C_MAKING='#378ADD', C_RACK='#C07A2C', C_SUPPLIED='#B4B2A9', C_DISP='#2F3E5C', C_DONE='#2E7D32';
 function isComplete(r){ return r.remaining<=0; }
 function monthColor(mk){ const m=+String(mk||'').split('-')[1]; return MONTH_COLORS[(m-1+12)%12]||'#59606A'; }
 function monthShort(mk){ const p=String(mk).split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-IN',{month:'short'}); }
@@ -2599,7 +2620,7 @@ function evIndex(){
   if(_evIdx.at===S) return _evIdx.map;
   const map={};
   for(const e of DB.ledger){ if(e.voided||!e.item) continue;
-    if(e.stage==='packed'||e.stage==='dispatch'||e.stage==='cutting') (map[e.item]||(map[e.item]=[])).push(e); }
+    if(e.stage==='packed'||e.stage==='dispatch'||e.stage==='cutting'||e.stage==='stockout') (map[e.item]||(map[e.item]=[])).push(e); }
   _evIdx={at:S,map}; return map;
 }
 function within(ts,from,to){ return (!from||ts>=from) && (!to||ts<to); }
@@ -2617,20 +2638,28 @@ function deriveSchedule(s){
   const w=schedWindow(s), idx=evIndex();
   const rows=s.rows.map(r=>{
     const it=S.items[r.code]||null;
-    let packed=0, disp=0, cutWin=0;
+    let packed=0, disp=0, cutWin=0, rackInWin=0, rackOutWin=0;
+    const moves=[];
     (idx[r.code]||[]).forEach(e=>{ if(!within(e.ts,w.from,w.to)) return;
-      if(e.stage==='packed') packed+=num(e.qty)+num(e.qty2);
-      else if(e.stage==='dispatch') disp+=num(e.qty);
+      if(e.stage==='packed'){ packed+=num(e.qty)+num(e.qty2); rackInWin+=num(e.qty); moves.push(e); }
+      else if(e.stage==='dispatch'){ disp+=num(e.qty); if(e.source==='rack') rackOutWin+=num(e.qty); moves.push(e); }
+      else if(e.stage==='stockout'){ rackOutWin+=num(e.qty); moves.push(e); }
       else cutWin+=num(e.qty); });
-    const supplied=num(r.issueAtImport), done=supplied+packed, remaining=r.total-done, need=Math.max(0,remaining);
+    /* Pieces taken off the rack this month (stock out, or dispatched from rack)
+       that were not packed onto it this month came from older rack stock, so they
+       count toward this month. Rack pieces packed this month are already counted
+       as packed, so they are not counted twice. */
+    const fromRack=Math.max(0, rackOutWin-rackInWin);
+    moves.sort((a,b)=>a.ts.localeCompare(b.ts));
+    const supplied=num(r.issueAtImport), done=supplied+packed+fromRack, remaining=r.total-done, need=Math.max(0,remaining);
     const wip=it?Math.max(0,it.floorWip):0;
     const inMaking=w.open?Math.min(wip,need):0, surplus=w.open?Math.max(0,wip-need):0, toCut=w.open?Math.max(0,need-wip):0;
     let status;
     if(!w.open) status=remaining>0?'short':(remaining<0?'over':'done');
     else if(remaining<0) status='over'; else if(remaining===0) status='done';
-    else if(packed>0) status='packing'; else if(wip>0) status='cutting'; else status='new';
+    else if(packed>0||fromRack>0) status='packing'; else if(wip>0) status='cutting'; else status='new';
     const model=r.model||modelFor(r.code);
-    return Object.assign({}, r, {model, it, packed, disp, cutWin, supplied, done, remaining, dispatched:supplied+disp,
+    return Object.assign({}, r, {model, it, packed, fromRack, moves, disp, cutWin, supplied, done, remaining, dispatched:supplied+disp,
       wip, inMaking, surplus, toCut, status, open:w.open, brand:brandOf(model),
       urgentOpen:w.open && r.urgent>0 && remaining>0,
       moved:!!(it&&it.last&&(Date.now()-new Date(it.last).getTime()<3600000))});
@@ -2642,7 +2671,7 @@ function deriveSchedule(s){
   const days=w.open?workingDaysLeft(s.month,w.from):0;
   return {s, w, rows, req, doneCap, dispCap, left, days,
     pct:req?Math.round(doneCap/req*10000)/100:0, dispPct:req?Math.round(dispCap/req*10000)/100:0,
-    packed:T('packed'), supplied:T('supplied'), disp:T('disp'), inMaking:T('inMaking'), toCut:T('toCut'), surplus:T('surplus'),
+    packed:T('packed'), fromRack:T('fromRack'), supplied:T('supplied'), disp:T('disp'), inMaking:T('inMaking'), toCut:T('toCut'), surplus:T('surplus'),
     perDay:w.open?(days?Math.ceil(left/days):left):0,
     notDispatched:rows.reduce((a,r)=>a+Math.max(0,r.packed-r.disp),0),
     urgent:rows.filter(r=>r.urgentOpen).length, surplusRows:rows.filter(r=>r.surplus>0).length};
@@ -2706,9 +2735,10 @@ function schLine(r){
 function schBar(r,col){
   if(isComplete(r)) return '<div class="sbar done" title="Complete \u00b7 '+fmt(r.done)+' of '+fmt(r.total)+'"><span style="width:100%;background:'+C_DONE+'"></span></div>';
   const t=r.total||1, p=v=>Math.max(0,Math.min(100,v/t*100));
-  const sup=Math.min(r.supplied,r.total), pk=Math.min(r.packed,Math.max(0,r.total-sup)), mk=Math.min(r.inMaking,Math.max(0,r.total-sup-pk));
-  return '<div class="sbar" title="Supplied before '+fmt(r.supplied)+' · packed '+fmt(r.packed)+' · in making '+fmt(r.inMaking)+' · to cut '+fmt(r.toCut)+'">'+
+  const sup=Math.min(r.supplied,r.total), pk=Math.min(r.packed,Math.max(0,r.total-sup)), rk=Math.min(r.fromRack||0,Math.max(0,r.total-sup-pk)), mk=Math.min(r.inMaking,Math.max(0,r.total-sup-pk-rk));
+  return '<div class="sbar" title="Supplied before '+fmt(r.supplied)+' · packed '+fmt(r.packed)+' · from rack '+fmt(r.fromRack||0)+' · in making '+fmt(r.inMaking)+' · to cut '+fmt(r.toCut)+'">'+
     '<span style="width:'+p(sup)+'%;background:'+C_SUPPLIED+'"></span><span style="width:'+p(pk)+'%;background:'+col+'"></span>'+
+    '<span style="width:'+p(rk)+'%;background:'+C_RACK+'"></span>'+
     '<span style="width:'+p(mk)+'%;background:'+C_MAKING+'"></span></div>';
 }
 function schRow(d,r){
@@ -2737,8 +2767,9 @@ function schDetail(d,r){
     '<div class="lbl2">Where every piece is right now</div>'+
     '<div class="pboxes">'+(d.w.open?box(r.toCut,'still to cut','var(--rule)'):'')+
       box(pp.cutOnly,'cut only',C_MAKING)+box(pp.preworkDone,'prework done','#185FA5')+box(pp.atKarigar,'at karigar','#7F77DD')+
-      box(pp.testedToPack,'tested, to pack','#0C447C')+box(r.packed,'packed in '+monthShort(d.s.month),col)+box(r.disp,'dispatched in '+monthShort(d.s.month),C_DISP)+'</div>'+
+      box(pp.testedToPack,'tested, to pack','#0C447C')+box(r.packed,'packed in '+monthShort(d.s.month),col)+(r.fromRack?box(r.fromRack,'from rack in '+monthShort(d.s.month),C_RACK):'')+box(r.disp,'dispatched in '+monthShort(d.s.month),C_DISP)+'</div>'+
     (pp.mismatch?'<div class="msg warn">The stage entries for this model don’t add up: the boxes are '+fmt(Math.abs(pp.mismatch))+' pcs '+(pp.mismatch>0?'over':'under')+' what is open on the floor ('+fmt(pp.wip)+'). A cutting or prework entry is probably missing. <button class="link" data-sact="rec" data-code="'+esc(r.code)+'">Open the item record</button></div>':'')+
+    '<div class="lbl2">Counted toward '+monthLabel(d.s.month)+'</div>'+monthMovesHTML(r)+
     (r.surplus?'<div class="msg warn"><b>Surplus '+fmt(r.surplus)+' — stop cutting.</b> More pieces are in making than '+monthLabel(d.s.month)+' still needs.</div>':'')+
     '<div class="sdet-meta">'+
       '<span>'+(lw?'Last: '+STAGES[lw.stage].label.toLowerCase()+' '+fmt(num(lw.qty)+num(lw.qty2))+' by '+esc(lw.worker)+', '+dt(lw.ts):'No factory entries yet')+'</span>'+
@@ -2815,7 +2846,7 @@ function vSchedule(){
       '<select id="sc_sort">'+[['urgent','Urgent first'],['tocut','Most to cut'],['left','Most left'],['pct','Least done'],['code','Code']].map(o=>
         '<option value="'+o[0]+'"'+(st.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
     '</div>'+
-    '<div class="legend"><span><i style="background:'+C_SUPPLIED+'"></i>Supplied before import</span>'+
+    '<div class="legend"><span><i style="background:'+C_SUPPLIED+'"></i>Supplied before import</span>'+'<span><i style="background:'+C_RACK+'"></i>From rack</span>'+
       '<span><i style="background:'+monthColor(focus.s.month)+'"></i>Packed</span><span><i style="background:'+C_MAKING+'"></i>In making</span>'+
       '<span><i style="background:var(--rule-2);border:1px solid var(--rule)"></i>Still to cut</span>'+
       '<span class="hint" style="margin:0">Hover a model for its history. Click to open. ↑↓ Enter work too.</span></div>'+
