@@ -816,7 +816,7 @@ const VIEWS={
   cloud   :{name:'Cloud sync',       render:vCloud}
 };
 const NAV=[
-  {head:'Factory process', keys:['schedule','log','dispatch','floor','stock','balance','people']},
+  {head:'Factory process', keys:['schedule','log','floor','stock','balance','people']},
   {head:'Job work',        keys:['job','ledger']},
   {head:'Everything else', keys:['records','data','cloud']}
 ];
@@ -1576,10 +1576,10 @@ function monthMovesHTML(r){
 }
 function schedHistoryHTML(c){
   const H=historyFor(c).reverse(); if(!H.length) return '';
-  return '<h2 style="margin-top:16px">Schedule history</h2><table><thead><tr><th>Month</th><th class="n">Required</th><th class="n">Done</th><th>Result</th></tr></thead><tbody>'+
+  return '<h2 style="margin-top:16px">Schedule history</h2><table><thead><tr><th>Month</th><th class="n">Required</th><th class="n">Done</th><th class="n">Dispatched</th><th>Result</th></tr></thead><tbody>'+
     H.map(x=>{ const r=x.r; return '<tr><td><span class="hchip" style="--mc:'+monthColor(x.d.s.month)+'">'+monthLabel(x.d.s.month)+'</span></td>'+
-      '<td class="n">'+fmt(r.total)+'</td><td class="n">'+fmt(r.done)+'</td><td>'+statusChip(r,monthColor(x.d.s.month))+'</td></tr>'+
-      '<tr class="mm-row"><td colspan="4">'+monthMovesHTML(r)+'</td></tr>'; }).join('')+'</tbody></table>';
+      '<td class="n">'+fmt(r.total)+'</td><td class="n">'+fmt(r.done)+'</td><td class="n">'+fmt(r.dispatched)+'</td><td>'+statusChip(r,monthColor(x.d.s.month))+'</td></tr>'+
+      '<tr class="mm-row"><td colspan="5">'+monthMovesHTML(r)+'</td></tr>'; }).join('')+'</tbody></table>';
 }
 function itemCard(c){
   const it=S.items[c];
